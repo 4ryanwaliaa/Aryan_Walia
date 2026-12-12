@@ -13,31 +13,25 @@ button.trigger { display: inline-flex; align-items: center; justify-content: cen
 @keyframes pulse { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
 .player {
   position: fixed;
-  bottom: max(14px,env(safe-area-inset-bottom));
+  bottom: max(14px, env(safe-area-inset-bottom));
   right: 16px;
-  width: min(324px,calc(100vw - 32px));
+  width: min(248px, calc(100vw - 24px));
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 9px;
   background: #121315;
   box-shadow: 0 12px 52px #000a;
   overflow: hidden;
   z-index: 48;
-  font-size: 13px;
+  font-size: 12px;
 }
-.caption, .footer, .footer a, .caption button { display: flex; align-items: center; }
-.caption, .footer { justify-content: space-between; gap: 6px; }
-.caption { padding: 12px 6px 12px 14px; }
-.caption span { display: block; color: var(--text-faint); font-size: 12px; }
-.caption button { width: 38px; height: 38px; justify-content: center; flex-shrink: 0; }
 .media { height: 200px; background: #090909; }
 .media iframe { display: block; width: 100%; height: 100%; }
-.footer { min-height: 40px; padding-inline: 14px; }
+.footer, .footer a, .footer button { display: flex; align-items: center; }
+.footer { justify-content: space-between; gap: 4px; padding: 0 3px 0 11px; }
 .footer a { gap: 4px; color: var(--text-dim); }
-.footer button { min-height: 40px; font-weight: 600; }
+.footer a, .footer button { min-height: 38px; font-weight: 600; }
+.footer button:last-child { width: 34px; justify-content: center; }
 .footer a:hover, .player button:hover { color: var(--accent); }
 @media (max-width: 600px), (max-height: 520px) {
-  .player { width: min(252px, calc(100vw - 24px)); right: 12px; }
-  .caption { padding-block: 4px; font-size: 12px; }
-  .caption span { display: none; }
+  .player { width: 208px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); }
 }
-@media (max-height: 380px) { .player { bottom: 3px; } }
