@@ -1,0 +1,43 @@
+button.trigger { display: inline-flex; align-items: center; justify-content: center; color: var(--accent); gap: 7px; }
+.trigger > span:last-child { display: none; }
+@media (min-width: 1380px) {
+  button.trigger { width: 83px; }
+  .trigger > span:last-child { display: block; font-size: 13px; font-weight: 500; color: var(--text); }
+}
+.bars { display: flex; align-items: center; gap: 2px; height: 20px; }
+.bars i { height: 16px; width: 2px; background: currentColor; animation: pulse .6s infinite ease-in-out alternate; }
+.bars i:nth-child(2) { animation-delay: -.43s; height: 19px; }
+.bars i:nth-child(3) { animation-delay: -.18s; }
+.bars i:nth-child(4) { animation-delay: -.5s; height: 13px; }
+.bars i:nth-child(5) { animation-delay: -.26s; height: 10px; }
+@keyframes pulse { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+.player {
+  position: fixed;
+  bottom: max(14px,env(safe-area-inset-bottom));
+  right: 16px;
+  width: min(324px,calc(100vw - 32px));
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #121315;
+  box-shadow: 0 12px 52px #000a;
+  overflow: hidden;
+  z-index: 48;
+  font-size: 13px;
+}
+.caption, .footer, .footer a, .caption button { display: flex; align-items: center; }
+.caption, .footer { justify-content: space-between; gap: 6px; }
+.caption { padding: 12px 6px 12px 14px; }
+.caption span { display: block; color: var(--text-faint); font-size: 12px; }
+.caption button { width: 38px; height: 38px; justify-content: center; flex-shrink: 0; }
+.media { height: 200px; background: #090909; }
+.media iframe { display: block; width: 100%; height: 100%; }
+.footer { min-height: 40px; padding-inline: 14px; }
+.footer a { gap: 4px; color: var(--text-dim); }
+.footer button { min-height: 40px; font-weight: 600; }
+.footer a:hover, .player button:hover { color: var(--accent); }
+@media (max-width: 600px), (max-height: 520px) {
+  .player { width: min(252px, calc(100vw - 24px)); right: 12px; }
+  .caption { padding-block: 4px; font-size: 12px; }
+  .caption span { display: none; }
+}
+@media (max-height: 380px) { .player { bottom: 3px; } }

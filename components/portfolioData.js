@@ -2,6 +2,16 @@
    House rule: no em or en dashes anywhere in the copy.
    Store figures and product claims are dated in PROOF_POINTS.md. Re-check them before each release. */
 
+// Public Google Play India figures. Source links and check dates live in PROOF_POINTS.md.
+const PLAY_STATS = {
+  myrecon: { rating: 4.5, reviews: 105, downloads: 5000, updated: 'Dec 10, 2026' },
+  wakeme: { rating: 4.3, reviews: 8, downloads: 100, updated: 'Dec 9, 2026' },
+};
+function storeSummary(id) {
+  const { rating, downloads } = PLAY_STATS[id];
+  return `${rating} stars · ${downloads.toLocaleString('en-US')}+ downloads`;
+}
+
 const PLAY_MYRECON = 'https://play.google.com/store/apps/details?id=com.Myrecon.osint';
 const PLAY_WAKEME = 'https://play.google.com/store/apps/details?id=makeme.aryan.makeme';
 
@@ -13,14 +23,14 @@ export const profile = {
   github: 'https://github.com/4ryanwalia',
   linkedin: 'https://www.linkedin.com/in/4ryanwalia',
   playDeveloper: 'https://play.google.com/store/apps/developer?id=Aryan+Walia',
-  myrecon: 'https://myrecon.xyz',
+  myosint: 'https://www.myosintapp.com/',
   bugsnaps: 'https://bugsnaps.in',
   mypentest: 'https://bugsnaps.in/mypentest',
   summary:
     'Analyst at Deloitte, CEH-certified security engineer and founder of BugSnaps. I design, build and secure products end to end: an automated pentesting platform, a live OSINT engine, endpoint and phishing tools, Android apps and ML models.',
 };
 
-/* What I do right now. Shown in the hero and the proof section. */
+/* Current role on the home page. */
 export const now = {
   role: 'Analyst',
   org: 'Deloitte',
@@ -28,22 +38,8 @@ export const now = {
   line: 'My full-time role. Everything else on this page is what I build around it.',
 };
 
-/* What the hero says I build, in this order. `shot` is a key in shared.js PREVIEWS (shown on hover). */
-export const heroBuild = [
-  { label: 'BugSnaps', href: '#work', shot: 'bugsnaps' },
-  { label: 'MyRecon', href: '#apps', shot: 'myrecon' },
-  { label: 'Android apps', href: '#apps', shot: 'wakeme' },
-  { label: 'web platforms', href: '#work', shot: 'personal' },
-  { label: 'security tools', href: '#work', shot: 'mypentest' },
-  { label: 'AI models', href: '#work', shot: 'rakshak' },
-  { label: 'automations', href: '#journey' },
-];
-
-
-
 /* ─── PROJECTS ───
-   `app: true` marks a project that is also on the Google Play shelf (see `apps`). Work.js picks the rest by id;
-   the rest go in the builds grid. `live` = a URL anyone can open right now. */
+   App IDs match the entries in the Google Play section. */
 export const projects = [
   {
     id: 'mypentest',
@@ -81,21 +77,21 @@ export const projects = [
     video: { id: '9_1TIvkGKhs', label: 'Tutorial' },
     ecosystem: true,
     kind: 'Digital footprint',
-    name: 'MyRecon',
-    tagline: 'OSINT on web, terminal and Android',
+    name: 'MyOSINT',
+    tagline: 'MyOSINT on the web, MyRecon on Android',
     blurb:
-      'Turns a username, email, domain or IP into a structured public footprint. It runs as a website, a terminal client and an Android app that is live on Google Play.',
+      'MyOSINT helps people review their public digital footprint. The Android app is available as MyRecon on Google Play.',
     accent: '#0a6f88',
-    live: 'https://myrecon.xyz',
-    liveLabel: 'Open myrecon.xyz',
+    live: profile.myosint,
+    liveLabel: 'Open myosintapp.com',
     android: PLAY_MYRECON,
-    androidLabel: 'Get it on Google Play',
+    androidLabel: 'Get MyRecon on Google Play',
     github: 'https://github.com/4ryanwalia/Myrecon',
     status: 'LIVE · WEB + ANDROID',
     tech: ['Python', 'Flask', 'JavaScript', 'Kotlin', 'REST APIs', 'Vercel', 'Render'],
     metrics: [
       { k: 'Platforms', v: '500+ standard · 3,000+ extended' },
-      { k: 'Google Play', v: '4.7 stars · 1K+ installs' },
+      { k: 'Google Play India', v: storeSummary('myrecon') },
       { k: 'Interfaces', v: 'Web · CLI · Android' },
       { k: 'Password checks', v: 'k-anonymity' },
     ],
@@ -189,7 +185,7 @@ export const projects = [
       { k: 'Standards', v: 'OWASP · PTES' },
     ],
     highlights: [
-      'One product line wired from a single config: MyPentest, MyRecon, EndpointRadar and PhishLens, so adding a product is one entry and not a redesign',
+      'One product line wired from a single config: MyPentest, MyOSINT, EndpointRadar and PhishLens, so adding a product is one entry and not a redesign',
       'Web app, API, network and cloud penetration testing to OWASP WSTG and PTES, plus source code review and hands-on remediation support',
       'A server-side proxy so the browser never holds a scanner key: it signs in with Firebase and the engine verifies the token itself',
       'Vulnerability briefings, guides, comparison pages and a public benchmark methodology, all written and shipped alongside the products',
@@ -209,7 +205,7 @@ export const projects = [
     live: 'https://bugsnaps.in/personal',
     liveLabel: 'Open BugSnaps Personal',
     status: 'LIVE',
-    tech: ['MyRecon engine', 'Next.js', 'Privacy'],
+    tech: ['MyOSINT engine', 'Next.js', 'Privacy'],
     metrics: [
       { k: 'Coverage', v: 'Accounts · listings' },
       { k: 'First scan', v: 'Free' },
@@ -217,7 +213,7 @@ export const projects = [
       { k: 'Method', v: 'Official flows' },
     ],
     highlights: [
-      'Built on the MyRecon engine to surface forgotten accounts before someone else uses them',
+      'Built on the MyOSINT engine to surface forgotten accounts before someone else uses them',
       "Deletion handled through each platform's own official flow, only with the owner's consent",
     ],
   },
@@ -236,7 +232,7 @@ export const projects = [
     status: 'ON GOOGLE PLAY',
     tech: ['Android', 'Java', 'Kotlin', 'Firebase'],
     metrics: [
-      { k: 'Google Play', v: '4.3 stars · 100+ installs' },
+      { k: 'Google Play India', v: storeSummary('wakeme') },
       { k: 'Missions', v: 'Math · Shake · Tap' },
       { k: 'Core alarms', v: 'Work offline' },
       { k: 'Account', v: 'Not needed' },
@@ -304,12 +300,10 @@ export const projects = [
 export const apps = [
   {
     id: 'myrecon',
-    storeName: 'MyRecon: OSINT Username Search',
+    name: 'MyRecon',
+    storeName: 'OSINT: Deep Username Search',
     category: 'Tools',
-    rating: 4.7,
-    reviews: 50,
-    installs: '1K+',
-    updated: 'Nov 8, 2026',
+    ...PLAY_STATS.myrecon,
     url: PLAY_MYRECON,
     accent: '#0a6f88',
     pitch: 'Find forgotten accounts, check breaches and inspect suspicious links, from a phone, with no account or sign-up.',
@@ -318,12 +312,10 @@ export const apps = [
   },
   {
     id: 'wakeme',
+    name: 'Wake Me',
     storeName: 'Wake Me: Loud Math Alarm Clock',
     category: 'Productivity',
-    rating: 4.3,
-    reviews: 8,
-    installs: '100+',
-    updated: 'Nov 10, 2026',
+    ...PLAY_STATS.wakeme,
     url: PLAY_WAKEME,
     accent: '#15733f',
     pitch: 'An alarm for heavy sleepers. Pick a mission, and the sound only stops when you finish it.',
@@ -347,7 +339,7 @@ export const experience = [
     period: 'Ongoing',
     current: true,
     points: [
-      'Built and shipped MyPentest, MyRecon, EndpointRadar and PhishLens, plus the platform they run on.',
+      'Built and shipped MyPentest, MyOSINT, EndpointRadar and PhishLens, plus the platform they run on.',
       'Run expert-led pentesting engagements, from scoping to retest.',
     ],
   },
@@ -386,6 +378,8 @@ export const education = [
 /* ─── CERTIFICATIONS ─── */
 export const certifications = [
   { name: 'Certified Ethical Hacker (CEH)', issuer: 'EC-Council' },
+  { name: 'Cloud Associate Foundation' },
+  { name: 'Cloud Architect Foundation' },
   { name: 'Fortinet NSE 1, 2 & 3', issuer: 'Fortinet' },
   { name: 'OT/ICS-SCADA Cybersecurity', issuer: 'Udemy' },
   { name: 'Cybersecurity 101', issuer: 'TryHackMe' },
@@ -416,15 +410,11 @@ export const socials = {
 
 /* Voice: plain and friendly. Keep it short. Still no em or en dashes. */
 export const personal = {
-  tagline: 'I like finding out how things break, then building them so they do not.',
   bio: [
-    'I am an Analyst at Deloitte, and I run BugSnaps, where I build and maintain a small set of security tools.',
-    'Most of my work comes down to understanding how systems fail and making them harder to break.',
-    'Outside of that I build Android apps, train the occasional machine learning model and keep a few side projects going.',
+    'I’m an analyst at Deloitte and the founder of BugSnaps. I build security tools, Android apps and the occasional machine learning model.',
+    'I also post photos on Pinterest, record walkthroughs of my projects and share what I’m listening to.',
   ],
-  listening: 'This updates live from my Spotify. When nothing is playing, it shows the last song I played.',
-  photos: 'Pictures I took and posted to Pinterest. Only my own uploads, no saves.',
-  footer: 'designed and built by me',
+  listening: 'What I’m playing now, or the last track I had on.',
 };
 
 /* Topics for the contact picker. `subject` becomes the email subject line. */
@@ -435,15 +425,4 @@ export const contactTopics = [
   { id: 'ai', label: 'AI or automation', subject: 'AI / automation project' },
   { id: 'role', label: 'A full-time role', subject: 'Role opportunity' },
   { id: 'other', label: 'Something else', subject: 'Hello' },
-];
-
-/* The credentials row under the hero. The store figures are read from `apps`, so they can only
-   ever say what the store cards say. */
-const [storeMyrecon] = apps;
-export const credentials = [
-  { k: 'Day job', v: `${now.role}, ${now.org}`, href: profile.linkedin },
-  { k: 'On Google Play', v: `${apps.length} apps`, sub: 'MyRecon and Wake Me', href: profile.playDeveloper },
-  { k: 'Installs', v: storeMyrecon.installs, sub: 'MyRecon', href: storeMyrecon.url },
-  { k: 'Store rating', v: String(storeMyrecon.rating), star: true, sub: `${storeMyrecon.reviews} reviews`, href: storeMyrecon.url },
-  { k: 'Certified', v: 'CEH', sub: 'EC-Council', href: profile.linkedin },
 ];

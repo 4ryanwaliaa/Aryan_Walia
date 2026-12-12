@@ -2,10 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 /* ── THE X-RAY ─────────────────────────────────────────────────────────────
  *
- * The page is a report printed on paper. Hold the lens over it and you get the
- * machine's view of the same page: inverted, gridded, measured, with a live
- * read of whatever is under it.
- *
  * It is one fixed layer whose backdrop-filter inverts the pixels behind it,
  * clipped to a circle that follows the pointer. Nothing is duplicated, so it
  * works over anything on the page, screenshots and canvases included.
@@ -53,7 +49,7 @@ export default function Xray({ open, setOpen }) {
     const onKey = (e) => {
       const t = e.target;
       const typing = t instanceof HTMLElement && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
-      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('dialog[open], [aria-modal="true"]') || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'x' || e.key === 'X') {
         e.preventDefault();
         setOpen((v) => !v);
@@ -126,12 +122,6 @@ export default function Xray({ open, setOpen }) {
     if (open) paint();
   }, [open, radius, paint]);
 
-  /* While the lens is up it is the instrument: the crosshair's own label steps aside. */
-  useEffect(() => {
-    document.documentElement.toggleAttribute('data-xray', open);
-    return () => document.documentElement.removeAttribute('data-xray');
-  }, [open]);
-
   /* Nothing is mounted while the lens is off, so a closed lens costs nothing. */
   if (!supported || !open) return null;
 
@@ -155,24 +145,5 @@ export default function Xray({ open, setOpen }) {
         <span className="sm:hidden text-[var(--text-faint)]">drag it · tap here to close</span>
       </button>
     </>
-  );
-}
-
-/* The control in the nav bar. */
-export function XrayButton({ open, setOpen, className = '' }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={open}
-      onClick={() => setOpen((v) => !v)}
-      title="See this page the way a scanner does (X)"
-      className={`xray-btn ${className}`}
-    >
-      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
-        <circle cx="11" cy="11" r="7" />
-        <path strokeLinecap="round" d="M11 7.5v7M7.5 11h7M20 20l-3.6-3.6" />
-      </svg>
-      X-ray
-    </button>
   );
 }

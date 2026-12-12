@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
 import { apps, profile } from './portfolioData';
-import { EASE, reveal } from './fx';
+import Icon from './Icons';
 import SectionHead from './SectionHead';
-import ProjectModal, { PlayGlyph } from './ProjectModal';
-import { ArrowIcon, PlayIcon, ProjectMark, Stars, byId, videoUrl } from './shared';
+import { PlayGlyph } from './ProjectModal';
+import { ArrowIcon, LOGOS, PlayIcon, StarIcon, byId, videoUrl } from './shared';
+import styles from '../styles/Apps.module.css';
 
 /* Store artwork from the live Google Play listings. Static imports so the basePath applies. */
 import myrecon1 from '../public/apps/myrecon-1.jpg';
@@ -17,68 +17,42 @@ import wakeme2 from '../public/apps/wakeme-2.jpg';
 import wakeme3 from '../public/apps/wakeme-3.jpg';
 import wakeme4 from '../public/apps/wakeme-4.jpg';
 
+/* The showcase frames just the app screens within the original Google Play artwork.
+   The viewer always presents the entire poster. Crops are [x, y, width, height] in pixels. */
 const POSTERS = {
-  myrecon: [myrecon1, myrecon2, myrecon3, myrecon4],
-  wakeme: [wakeme1, wakeme2, wakeme3, wakeme4],
+  myrecon: [
+    { src: myrecon1, alt: 'Username search in dark mode and email search in light mode', crop: [35, 270, 240, 620] },
+    { src: myrecon2, alt: 'Email breach details', crop: [87, 208, 367, 718] },
+    { src: myrecon3, alt: 'QR code link analysis' },
+    { src: myrecon4, alt: 'Device security checks' },
+  ],
+  wakeme: [
+    { src: wakeme1, alt: 'Home screen with a morning alarm and quick naps', crop: [113, 256, 314, 659] },
+    { src: wakeme2, alt: 'Math mission to dismiss the alarm' },
+    { src: wakeme3, alt: 'Wake Check confirmation' },
+    { src: wakeme4, alt: 'Dream journal', crop: [87, 269, 365, 691] },
+  ],
 };
 
-/* ─── A hand of store posters. Click any card to bring it to the front. ─── */
-function PosterFan({ id, name }) {
-  const posters = POSTERS[id];
-  const [front, setFront] = useState(0);
-  const [hover, setHover] = useState(false);
-  const [touched, setTouched] = useState(false);
-  const ref = useRef(null);
-  const inView = useInView(ref, { margin: '-25% 0px -25% 0px' });
-  const reduce = useReducedMotion();
-
-  useEffect(() => {
-    if (!inView || hover || touched || reduce) return undefined;
-    const t = window.setTimeout(() => setFront((n) => (n + 1) % posters.length), 3200);
-    return () => window.clearTimeout(t);
-  }, [inView, hover, touched, reduce, front, posters.length]);
-
+function Phone({ poster }) {
+  const { src, crop: [x, y, w, h] } = poster;
   return (
-    <div
-      ref={ref}
-      className="poster-fan"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-    >
-      {posters.map((src, i) => {
-        /* position relative to the front card: 0 is on top, 1 and 2 peek out to the right, the last sits to the left */
-        const n = posters.length;
-        let slot = (i - front + n) % n;
-        if (slot === n - 1) slot = -1;
-        const spread = hover ? 1.35 : 1;
-        return (
-          <motion.button
-            key={i}
-            type="button"
-            onClick={() => {
-              setTouched(true);
-              setFront(i);
-            }}
-            aria-label={`${name} store screenshot ${i + 1} of ${n}${slot === 0 ? ', shown in front' : ''}`}
-            className="poster"
-            style={{ zIndex: 10 - Math.abs(slot) * 2 - (slot < 0 ? 1 : 0) }}
-            animate={{
-              x: `${slot * 30 * spread}%`,
-              rotate: slot * 7 * spread,
-              scale: slot === 0 ? 1 : 0.88 - Math.abs(slot) * 0.03,
-              filter: slot === 0 ? 'brightness(1)' : 'brightness(0.55)',
-            }}
-            transition={{ type: 'spring', stiffness: 170, damping: 22 }}
-          >
-            <Image src={src} alt="" sizes="240px" className="w-full h-full object-cover" />
-          </motion.button>
-        );
-      })}
-    </div>
+    <span className={styles.phone} style={{ aspectRatio: `${w}/${h}` }}>
+      <Image
+        src={src}
+        alt=""
+        sizes="340px"
+        style={{
+          width: `${(src.width / w) * 100}%`,
+          height: `${(src.height / h) * 100}%`,
+          left: `${(-x / w) * 100}%`,
+          top: `${(-y / h) * 100}%`,
+        }}
+      />
+    </span>
   );
 }
 
-/* ─── A playable copy of Wake Me's math mission. Solve it and the alarm stops. ─── */
 const LEVELS = {
   Easy: () => {
     const a = 2 + Math.floor(Math.random() * 8);
@@ -99,12 +73,16 @@ const LEVELS = {
 };
 
 function MathMission() {
+  const mission = useRef(null);
   const [level, setLevel] = useState('Easy');
-  /* A fixed first problem keeps the server and client render identical; fresh ones are random. */
   const [problem, setProblem] = useState({ q: '12 + 8', answer: 20 });
   const [input, setInput] = useState('');
   const [state, setState] = useState('ringing'); // ringing | wrong | awake
   const [solved, setSolved] = useState(0);
+
+  useEffect(() => {
+    mission.current?.focus();
+  }, [solved, problem]);
 
   const next = (lvl = level) => {
     setProblem(LEVELS[lvl]());
@@ -135,6 +113,7 @@ function MathMission() {
   };
 
   const onKeyDown = (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
     /* a focused key or toggle already handles its own Enter and Space */
     if (e.target !== e.currentTarget && (e.key === 'Enter' || e.key === ' ')) return;
     if (/^[0-9]$/.test(e.key)) press(e.key);
@@ -147,282 +126,214 @@ function MathMission() {
   };
 
   return (
-    <div className="phone" role="group" aria-label="Playable Wake Me math mission demo" tabIndex={0} onKeyDown={onKeyDown}>
-      <div className="phone-notch" aria-hidden="true" />
-      <div className="phone-screen plate">
-        <div className="flex items-center justify-between mono text-[9px] text-[var(--text-dim)] px-1">
-          <span>7:00</span>
-          <span>100%</span>
+    <div ref={mission} className={styles.mission} role="group" aria-label="Wake Me math mission" tabIndex={0} onKeyDown={onKeyDown}>
+      <p className="mono">7:00 AM</p>
+      {state === 'awake' ? (
+        <div role="status">
+          <h3 className="display">Good morning.</h3>
+          <p>Alarm dismissed. You solved {solved} {solved === 1 ? 'mission' : 'missions'}.</p>
+          <button type="button" className="btn btn-primary" onClick={() => next()}>Ring it again</button>
         </div>
-
-        <AnimatePresence mode="wait" initial={false}>
-          {state === 'awake' ? (
-            <motion.div
-              key="awake"
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: EASE }}
-              className="flex-1 flex flex-col items-center justify-center text-center px-3"
-            >
-              <motion.div
-                initial={{ scale: 0, rotate: -30 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 12, delay: 0.05 }}
-                className="w-16 h-16 rounded-full bg-[#86efac] text-[#0c1a12] flex items-center justify-center"
+      ) : (
+        <>
+          <h3 className="display">Math mission</h3>
+          <p>Solve the problem to stop the alarm.</p>
+          <div className={styles.difficulty} role="group" aria-label="Difficulty">
+            {Object.keys(LEVELS).map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={l === level}
+                onClick={() => { setLevel(l); next(l); }}
               >
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth={2.6} viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-              </motion.div>
-              <p className="display text-[26px] text-[var(--text)] mt-5">Good morning.</p>
-              <p className="text-[12px] text-[var(--text-dim)] mt-1.5" aria-live="polite">
-                Alarm dismissed. You are awake.
-              </p>
-              <p className="mono text-[10px] text-[#86efac] mt-4">
-                {solved} {solved === 1 ? 'mission' : 'missions'} solved
-              </p>
-              <button type="button" onClick={() => next()} className="mt-5 w-full rounded-full bg-[#86efac] text-[#0c1a12] text-[13px] font-semibold py-2.5 hover:brightness-110 transition">
-                Ring it again
+                {l}
               </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="ringing"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 flex flex-col"
-            >
-              <div className="text-center mt-3">
-                <p className="display text-[34px] text-[var(--text)] leading-none">
-                  7:00 <span className="text-[15px] font-semibold text-[var(--text-dim)]">AM</span>
-                </p>
-                <p className="inline-flex items-center gap-1.5 mono text-[9px] tracking-[0.18em] text-[#86efac] mt-2">
-                  <span className="alarm-bell" aria-hidden="true">
-                    <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
-                    </svg>
-                  </span>
-                  ALARM RINGING
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-[var(--tint-2)] border border-[var(--line)] p-3 mt-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold text-[var(--text)] whitespace-nowrap">Math mission</span>
-                  <span className="flex rounded-full bg-[var(--tint-2)] p-0.5" role="radiogroup" aria-label="Difficulty">
-                    {Object.keys(LEVELS).map((l) => (
-                      <button
-                        key={l}
-                        type="button"
-                        role="radio"
-                        aria-checked={l === level}
-                        onClick={() => {
-                          setLevel(l);
-                          next(l);
-                        }}
-                        className={`text-[9px] font-semibold px-1.5 py-[3px] rounded-full transition-colors ${
-                          l === level ? 'bg-[#86efac] text-[#0c1a12]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'
-                        }`}
-                      >
-                        {l}
-                      </button>
-                    ))}
-                  </span>
-                </div>
-                <p className="display text-[24px] text-[var(--text)] text-center mt-2.5 tabular-nums">{problem.q} = ?</p>
-                <motion.div
-                  animate={state === 'wrong' ? { x: [0, -7, 7, -5, 5, 0] } : { x: 0 }}
-                  transition={{ duration: 0.4 }}
-                  className={`mt-2.5 h-9 rounded-xl border flex items-center justify-center mono text-[15px] tabular-nums ${
-                    state === 'wrong' ? 'border-[#f87171] text-[#f87171]' : 'border-[var(--line)] text-[var(--text)]'
-                  }`}
-                  aria-live="polite"
-                >
-                  {state === 'wrong' ? 'Not quite. Try again' : input || <span className="text-[var(--text-faint)]">Your answer</span>}
-                </motion.div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-1.5 mt-2.5">
-                {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => press(k)}
-                    aria-label={k === 'del' ? 'Delete' : k === 'ok' ? 'Check answer' : k}
-                    className={`h-9 rounded-xl text-[14px] font-semibold transition active:scale-95 ${
-                      k === 'ok'
-                        ? 'bg-[#86efac] text-[#0c1a12] hover:brightness-110'
-                        : 'bg-[var(--tint-2)] text-[var(--text)] hover:bg-[var(--tint-3)]'
-                    }`}
-                  >
-                    {k === 'del' ? '⌫' : k === 'ok' ? '✓' : k}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            ))}
+          </div>
+          <p className={styles.problem} aria-live="polite">{problem.q} = ?</p>
+          <output aria-live="polite" aria-label="Answer" data-error={state === 'wrong'}>
+            {state === 'wrong' ? 'Not quite. Try again' : input || 'Your answer'}
+          </output>
+          <div className={styles.keys}>
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-label={key === 'del' ? 'Delete' : key === 'ok' ? 'Check answer' : key}
+                onClick={() => press(key)}
+              >
+                {key === 'del' ? '⌫' : key === 'ok' ? '✓' : key}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
-function StoreButton({ url, accent }) {
+function MediaDialog({ app, demo, onClose }) {
+  const dialog = useRef(null);
+  const start = useRef(null);
+  const [index, setIndex] = useState(0);
+  const frames = POSTERS[app.id];
+  const move = (delta) => setIndex((i) => (i + delta + frames.length) % frames.length);
+
+  useEffect(() => {
+    const el = dialog.current;
+    const opener = document.activeElement;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    el.showModal();
+    if (demo) el.querySelector('[role="group"]')?.focus();
+    return () => {
+      el.close();
+      document.body.style.overflow = prev;
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [demo]);
+
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="store-btn group" style={{ '--pc': accent }}>
-      <PlayIcon className="w-5 h-5" />
-      <span className="text-left leading-none">
-        <span className="block mono text-[8px] tracking-[0.18em] text-[var(--text-faint)]">GET IT ON</span>
-        <span className="block text-[15px] font-semibold text-[var(--text)] mt-1">Google Play</span>
-      </span>
-      <ArrowIcon className="w-3.5 h-3.5 ml-1 text-[var(--text-faint)] group-hover:text-[var(--text)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-    </a>
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-label={`${app.name} ${demo ? 'interactive demo' : 'screenshots'}`}
+      onCancel={onClose}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onKeyDown={(e) => {
+        e.stopPropagation();
+        if (demo) return;
+        if (e.key === 'ArrowLeft') move(-1);
+        if (e.key === 'ArrowRight') move(1);
+      }}
+    >
+      <div className={styles.viewerBar}>
+        <span className="mono">{app.name}</span>
+        {!demo && (
+          <>
+            <button type="button" onClick={() => move(-1)} aria-label="Previous screenshot"><Icon name="back" /></button>
+            <span className="mono" aria-live="polite">{index + 1} / {frames.length}</span>
+            <button type="button" onClick={() => move(1)} aria-label="Next screenshot"><Icon name="next" /></button>
+          </>
+        )}
+        <button type="button" onClick={onClose} aria-label="Close viewer"><Icon name="close" /></button>
+      </div>
+      {demo ? <MathMission /> : (
+        <Image
+          key={index}
+          src={frames[index].src}
+          alt={frames[index].alt}
+          loading="eager"
+          className={styles.poster}
+          onTouchStart={(e) => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
+          onTouchEnd={(e) => {
+            if (!start.current) return;
+            const touch = e.changedTouches[0];
+            const dx = touch.clientX - start.current.clientX;
+            const dy = touch.clientY - start.current.clientY;
+            if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(dx < 0 ? 1 : -1);
+            start.current = null;
+          }}
+        />
+      )}
+    </dialog>
   );
 }
 
-function AppCard({ app, index, onOpen, children }) {
-  const project = byId(app.id);
-
+function AppCard({ app, open }) {
+  const { video } = byId(app.id);
+  const frames = POSTERS[app.id];
+  const isAlarm = app.id === 'wakeme';
   return (
-    <motion.article
-      {...reveal(index * 0.08)}
-      style={{ '--spot': `${app.accent}99` }}
-      className="card relative overflow-hidden p-6 md:p-8 flex flex-col"
-    >
-
-      {/* store header */}
-      <div className="relative flex items-start gap-4">
-        <ProjectMark project={project} size={68} rounded="rounded-[18px]" className="border border-[var(--text)]" />
-        <div className="min-w-0 flex-1">
-          <h3 className="display text-2xl md:text-[28px] text-[var(--text)] leading-[1.05]">{app.storeName}</h3>
-          <p className="text-[13px] text-[var(--text-dim)] mt-1.5">Aryan Walia · {app.category}</p>
+    <article className={styles.panel} aria-labelledby={`app-${app.id}`} data-xray={app.name}>
+      <button
+        type="button"
+        className={styles.gallery}
+        data-app={app.id}
+        onClick={() => open('gallery')}
+        aria-haspopup="dialog"
+        aria-label={`View ${app.name} screenshots (${frames.length})`}
+      >
+        <span className={styles.pair} aria-hidden="true">
+          {frames.filter((poster) => poster.crop).map((poster) => (
+            <Phone key={poster.src.src} poster={poster} />
+          ))}
+        </span>
+        <span className={styles.badge}>
+          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+            <path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" />
+          </svg>
+          Screenshots ({frames.length})
+        </span>
+      </button>
+      <div className={styles.info}>
+        <div className={styles.identity}>
+          <Image src={isAlarm ? LOGOS.wakeme : LOGOS.myreconAndroid} width={56} height={56} alt="" />
+          <div>
+            <h3 id={`app-${app.id}`} className="display">{app.name}</h3>
+            <p>{app.storeName.replace(`${app.name}: `, '')}</p>
+          </div>
         </div>
-      </div>
-
-      <dl className="relative grid grid-cols-3 mt-6 rounded-[2px] border border-[var(--line-strong)] bg-[var(--tint-1)] divide-x divide-[var(--line-strong)] text-[13px] sm:text-[15px]">
-        <div className="px-1.5 sm:px-3 py-3 text-center">
-          <dd className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[var(--text)] font-semibold">
-            {app.rating}
-            <Stars rating={app.rating} />
-          </dd>
-          <dt className="mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-faint)] mt-1">{app.reviews} reviews</dt>
-        </div>
-        <div className="px-3 py-3 text-center">
-          <dd className="text-[var(--text)] font-semibold">{app.installs}</dd>
-          <dt className="mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-faint)] mt-1">Installs</dt>
-        </div>
-        <div className="px-1.5 sm:px-3 py-3 text-center">
-          <dd className="text-[var(--text)] font-semibold whitespace-nowrap">{app.updated}</dd>
-          <dt className="mono text-[9px] uppercase tracking-[0.14em] text-[var(--text-faint)] mt-1">Updated</dt>
-        </div>
-      </dl>
-
-      <p className="relative text-[var(--text-dim)] text-[15px] leading-relaxed mt-5">{app.pitch}</p>
-
-      {/* media */}
-      <div className="relative my-8 flex-1 flex items-center justify-center">{children}</div>
-
-      <div className="relative flex flex-wrap gap-1.5">
-        {app.features.map((f) => (
-          <span key={f} className="chip">
-            {f}
-          </span>
-        ))}
-      </div>
-
-      {app.review && (
-        <figure className="relative mt-5 pl-4 border-l-2" style={{ borderColor: app.accent }}>
-          <blockquote className="serif text-xl text-[var(--text)] leading-snug not-italic">&ldquo;{app.review.quote}&rdquo;</blockquote>
-          <figcaption className="mono text-[10px] text-[var(--text-faint)] mt-1.5">{app.review.by}</figcaption>
-        </figure>
-      )}
-
-      <div className="relative flex flex-wrap items-center gap-3 mt-7 pt-6 border-t border-[var(--line)]">
-        <StoreButton url={app.url} accent={app.accent} />
-        {project.video && (
-          <a href={videoUrl(project.video.id)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            <PlayGlyph />
-            {project.video.label}
+        <p>{app.pitch}</p>
+        <dl className={styles.metrics} aria-label="Google Play India">
+          <div>
+            <dt>{app.reviews} reviews</dt>
+            <dd title="Rating on Google Play India">{app.rating} <StarIcon /></dd>
+          </div>
+          <div><dt>Downloads</dt><dd>{app.downloads.toLocaleString('en-US')}+</dd></div>
+          <div><dt>Updated</dt><dd>{app.updated}</dd></div>
+        </dl>
+        <div className={styles.actions}>
+          <a href={app.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" aria-label={`Get ${app.name} on Google Play`}>
+            <PlayIcon /> Google Play
           </a>
-        )}
-        <button type="button" onClick={() => onOpen(project)} className="btn btn-ghost">
-          How it works
-        </button>
+          {isAlarm ? (
+            <button type="button" className="btn btn-ghost" onClick={() => open('demo')} aria-haspopup="dialog">
+              <PlayGlyph /> Try demo
+            </button>
+          ) : (
+            <a className="btn btn-ghost" href={profile.myosint} target="_blank" rel="noopener noreferrer">
+              MyOSINT web <ArrowIcon />
+            </a>
+          )}
+          {video && (
+            <a href={videoUrl(video.id)} target="_blank" rel="noopener noreferrer" className={styles.link}>
+              <Icon name="youtube" size={17} /> {video.label}
+            </a>
+          )}
+        </div>
+        <details className={styles.extras}>
+          <summary>{app.review ? 'Features & review' : 'Features'}</summary>
+          <ul>{app.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+          {app.review && (
+            <figure>
+              <blockquote>&ldquo;{app.review.quote}&rdquo;</blockquote>
+              <figcaption>{app.review.by}</figcaption>
+            </figure>
+          )}
+          <a className={styles.link} href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">
+            {profile.name} · {app.category} <ArrowIcon />
+          </a>
+        </details>
       </div>
-    </motion.article>
+    </article>
   );
 }
 
 export default function Apps() {
-  const [myrecon, wakeme] = apps;
-  const [showPosters, setShowPosters] = useState(false);
-  const [open, setOpen] = useState(null);
-  const onOpen = setOpen;
+  const [viewer, setViewer] = useState(null);
 
   return (
-    <section id="apps" className="scroll-mt-20 pb-24 md:pb-32">
-      <SectionHead
-        index="02"
-        title="Apps"
-        line="Two Android apps on Google Play, designed, built and published by me. Real installs, real reviews, both updated in November 2026."
-      >
-        <a href={profile.playDeveloper} target="_blank" rel="noopener noreferrer" className="work-link">
-          <PlayIcon className="w-3.5 h-3.5" />
-          My developer page
-          <ArrowIcon className="w-3 h-3" />
-        </a>
-        <a href={profile.myrecon} target="_blank" rel="noopener noreferrer" className="work-link">
-          MyRecon on the web: myrecon.xyz
-          <ArrowIcon className="w-3 h-3" />
+    <section id="apps" className="site-section">
+      <SectionHead title="Android apps">
+        <a className="text-link" href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">
+          Google Play<span className="hidden sm:inline -ml-1">India</span> <Icon name="arrow" size={16} />
         </a>
       </SectionHead>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <AppCard app={myrecon} index={0} onOpen={onOpen}>
-          <PosterFan id="myrecon" name="MyRecon" />
-        </AppCard>
-
-        <AppCard app={wakeme} index={1} onOpen={onOpen}>
-          <div className="w-full flex flex-col items-center">
-            <AnimatePresence mode="wait" initial={false}>
-              {showPosters ? (
-                <motion.div key="posters" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="w-full flex justify-center">
-                  <PosterFan id="wakeme" name="Wake Me" />
-                </motion.div>
-              ) : (
-                <motion.div key="demo" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                  <MathMission />
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <div className="flex rounded-[2px] border border-[var(--line-strong)] bg-[var(--tint-1)] p-1 mt-6" role="group" aria-label="Choose what to show">
-              {[
-                [false, 'Play the demo'],
-                [true, 'Store screenshots'],
-              ].map(([value, label]) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-pressed={showPosters === value}
-                  onClick={() => setShowPosters(value)}
-                  className={`text-[12px] font-semibold px-4 py-1.5 rounded-[1px] transition-colors ${
-                    showPosters === value ? 'bg-[var(--text)] text-[var(--bg)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mono text-[10px] text-[var(--text-faint)] mt-3 text-center">
-              {showPosters ? 'Artwork from the live store listing' : 'A playable demo of the math mission. Tap the keys or type.'}
-            </p>
-          </div>
-        </AppCard>
+      <div className={styles.showcase}>
+        {apps.map((app) => <AppCard key={app.id} app={app} open={(mode) => setViewer({ app, mode })} />)}
       </div>
-      <AnimatePresence>{open && <ProjectModal project={open} onClose={() => setOpen(null)} />}</AnimatePresence>
+      {viewer && <MediaDialog app={viewer.app} demo={viewer.mode === 'demo'} onClose={() => setViewer(null)} />}
     </section>
   );
 }

@@ -7,10 +7,17 @@ import { ProjectMark } from './shared';
 
 const SECTIONS = [
   ['top', 'Top of the page'],
+  ['work', 'Selected work'],
   ['apps', 'Apps on Google Play'],
-  ['work', 'Work: MyPentest and the BugSnaps tools'],
+  ['skills', 'Skills and toolkit'],
   ['journey', 'Experience'],
+  ['journal', 'Off the clock'],
   ['contact', 'Contact'],
+  ['path', 'My path', '/about'],
+  ['photos', 'Pinterest gallery', '/about'],
+  ['music', 'Music on Spotify', '/about'],
+  ['videos', 'Videos', '/about'],
+  ['code', 'Code on GitHub', '/about'],
 ];
 
 const openTab = (url) => window.open(url, '_blank', 'noopener,noreferrer');
@@ -27,13 +34,14 @@ export default function CommandPalette({ open, setOpen, onXray }) {
 
   const commands = useMemo(
     () => [
-      ...SECTIONS.map(([id, label]) => ({
+      ...SECTIONS.map(([id, label, route = '/']) => ({
         group: 'Go to',
         label,
         hint: `#${id}`,
         run: () => {
-          document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          window.history.replaceState(null, '', `#${id}`);
+          if (!document.getElementById(id)) return router.push(`${route}#${id}`);
+          document.getElementById(id)?.scrollIntoView({ block: 'start' });
+          window.history.replaceState(window.history.state, '', `#${id}`);
         },
       })),
       ...projects
@@ -75,14 +83,14 @@ export default function CommandPalette({ open, setOpen, onXray }) {
         hint: 'PDF',
         run: () => {
           const a = document.createElement('a');
-          a.href = `${router.basePath}/Aryan_Walia.pdf?v=20261028`;
+          a.href = `${router.basePath}/Aryan_Walia.pdf`;
           a.download = 'Aryan_Walia_Resume.pdf';
           document.body.appendChild(a);
           a.click();
           a.remove();
         },
       },
-      { group: 'Actions', label: 'About me: music, videos, photos', hint: '/about', run: () => router.push('/about') },
+      { group: 'Actions', label: 'About me', hint: '/about', run: () => router.push('/about') },
       { group: 'Actions', label: 'View my resume', hint: '/resume', run: () => router.push('/resume') },
       { group: 'Actions', label: 'Open LinkedIn', hint: 'linkedin.com/in/4ryanwalia', run: () => openTab(profile.linkedin) },
       { group: 'Actions', label: 'Open GitHub', hint: 'github.com/4ryanwalia', run: () => openTab(profile.github) },
@@ -100,6 +108,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
   /* global shortcuts */
   useEffect(() => {
     const onKey = (e) => {
+      if (!open && document.querySelector('dialog[open], [aria-modal="true"]')) return;
       const typing = e.target instanceof HTMLElement && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -111,7 +120,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [setOpen]);
+  }, [open, setOpen]);
 
   /* focus, scroll lock and restore */
   useEffect(() => {
@@ -126,7 +135,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
     return () => {
       window.clearTimeout(t);
       document.body.style.overflow = prev;
-      if (openerRef.current instanceof HTMLElement && openerRef.current.isConnected) openerRef.current.focus();
+      if (openerRef.current instanceof HTMLElement && openerRef.current.isConnected) openerRef.current.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -169,7 +178,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[250] flex items-start justify-center px-4 pt-[12vh]"
+          className="fixed inset-0 z-[250] flex items-start justify-center px-4 pt-[min(12dvh,105px)]"
           onClick={() => setOpen(false)}
         >
           <div className="absolute inset-0 bg-[var(--scrim)]" />
@@ -183,7 +192,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
             transition={{ duration: 0.25, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
-            className="relative w-full max-w-xl rounded-[2px] border border-[var(--text)] bg-[var(--surface)] shadow-[10px_10px_0_0_var(--text)] overflow-hidden"
+            className="relative w-full max-w-xl rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl overflow-hidden"
           >
             <div className="flex items-center gap-3 px-4 border-b border-[var(--line)]">
               <span className="mono text-[var(--accent)] text-sm" aria-hidden="true">
@@ -196,18 +205,19 @@ export default function CommandPalette({ open, setOpen, onXray }) {
                   setQuery(e.target.value);
                   setCursor(0);
                 }}
-                placeholder="Jump to a section, open a product, copy my email..."
+                placeholder="Find a page, project or action"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="palette-list"
+                aria-activedescendant={results.length ? `choice-${cursor}` : undefined}
                 aria-autocomplete="list"
                 aria-label="Search commands"
-                className="palette-input flex-1 bg-transparent py-4 text-[15px] text-[var(--text)] placeholder:text-[var(--text-faint)]"
+                className="palette-input min-w-0 flex-1 bg-transparent py-4 text-[15px] text-[var(--text)] placeholder:text-[var(--text-faint)]"
               />
               <kbd className="kbd">Esc</kbd>
             </div>
 
-            <ul id="palette-list" ref={listRef} role="listbox" aria-label="Commands" className="max-h-[52vh] overflow-y-auto p-2">
+            <ul id="palette-list" ref={listRef} role="listbox" aria-label="Commands" className="max-h-[min(52dvh,calc(84dvh-116px))] overflow-y-auto p-2">
               {results.length === 0 && <li className="px-3 py-8 text-center text-sm text-[var(--text-faint)]">Nothing matches that. Try &ldquo;apps&rdquo; or &ldquo;resume&rdquo;.</li>}
               {results.map((c, i) => {
                 const header = c.group !== lastGroup ? c.group : null;
@@ -222,6 +232,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
                     )}
                     <li
                       role="option"
+                      id={`choice-${i}`}
                       aria-selected={on}
                       onMouseMove={() => setCursor(i)}
                       onClick={() => run(c)}

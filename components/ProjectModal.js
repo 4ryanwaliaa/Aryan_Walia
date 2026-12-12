@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import ScanReplay from './ScanReplay';
 import { EASE } from './fx';
 import { ArrowIcon, BrowserFrame, GithubIcon, PlayIcon, ProjectMark, SHOTS, StatusPill, videoUrl } from './shared';
 
@@ -54,7 +55,7 @@ export default function ProjectModal({ project, onClose }) {
     return () => {
       document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = prev;
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 
@@ -64,7 +65,7 @@ export default function ProjectModal({ project, onClose }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[200] flex items-start md:items-center justify-center p-4 md:p-6 overflow-y-auto"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-3 sm:p-6"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -72,7 +73,7 @@ export default function ProjectModal({ project, onClose }) {
       ref={dialogRef}
       tabIndex={-1}
     >
-      <div className="absolute inset-0 bg-[var(--scrim)]" />
+      <div className="fixed inset-0 bg-[var(--scrim)] backdrop-blur-md" />
 
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: 24 }}
@@ -80,29 +81,28 @@ export default function ProjectModal({ project, onClose }) {
         exit={{ opacity: 0, scale: 0.98, y: 8 }}
         transition={{ duration: 0.35, ease: EASE }}
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-3xl my-auto rounded-[2px] border border-[var(--text)] bg-[var(--surface)] shadow-[12px_12px_0_0_var(--text)] overflow-hidden"
+        className="relative w-full max-w-3xl max-h-[93dvh] rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl overflow-y-auto overscroll-contain"
       >
-        <div className="relative p-6 md:p-9 pb-6 overflow-hidden">
-          <div className="absolute inset-x-0 top-0 h-[5px]" style={{ background: project.accent }} />
-
+        <div className="sticky top-0 h-0 z-10">
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="absolute top-5 right-5 z-10 w-9 h-9 rounded-[2px] bg-[var(--surface)] hover:bg-[var(--tint-3)] border border-[var(--line)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
+            className="absolute top-3 right-3 z-10 w-10 h-10 rounded-lg bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-[var(--line)] flex items-center justify-center text-[var(--text-dim)] hover:text-[var(--text)] transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-
-          <div className="relative flex items-start gap-4 pr-12">
-            <ProjectMark project={project} size={64} rounded="rounded-2xl" />
+        </div>
+        <div className="relative p-5 md:p-9 pb-6 border-t-4 border-[var(--accent)]">
+          <div className="relative flex items-start gap-4 sm:pr-12">
+            <ProjectMark project={project} size={54} rounded="rounded-lg" className="max-sm:hidden" />
             <div className="min-w-0">
               <StatusPill project={project} />
-              <h3 className="display text-3xl md:text-4xl mt-3 text-[var(--text)]">{project.name}</h3>
-              <p className="text-lg font-semibold mt-1" style={{ color: project.accent }}>
+              <h3 className="display text-[clamp(23px,7.5vw,38px)] break-words mt-3 tracking-wide text-[var(--text)]">{project.name}</h3>
+              <p className="text-lg font-semibold mt-1 text-[var(--text-dim)]">
                 {project.tagline}
               </p>
             </div>
@@ -112,6 +112,7 @@ export default function ProjectModal({ project, onClose }) {
         </div>
 
         <div className="px-6 md:px-9 pb-8">
+          {project.id === 'mypentest' && <ScanReplay />}
           {SHOTS[project.id] && (
             <div className={`grid grid-cols-1 gap-3 mb-6 ${SHOTS[project.id].length > 1 ? 'md:grid-cols-2' : ''}`}>
               {SHOTS[project.id].map((shot, i) => (
@@ -136,7 +137,7 @@ export default function ProjectModal({ project, onClose }) {
             ))}
           </div>
 
-          <h4 className="mono text-[11px] uppercase tracking-[0.2em] mt-8 mb-4" style={{ color: project.accent }}>
+          <h4 className="mono text-[11px] uppercase tracking-[0.2em] mt-8 mb-4 text-[var(--text-dim)]">
             How it works
           </h4>
           <ul className="space-y-3">
@@ -148,7 +149,7 @@ export default function ProjectModal({ project, onClose }) {
                 transition={{ delay: 0.06 + i * 0.04, duration: 0.3 }}
                 className="text-[var(--text-dim)] text-sm flex items-start gap-3 leading-relaxed"
               >
-                <span className="mono text-[10px] mt-[3px] flex-shrink-0" style={{ color: project.accent }}>
+                <span className="mono text-[10px] mt-[3px] flex-shrink-0 text-[var(--accent)]">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 {h}
@@ -166,7 +167,7 @@ export default function ProjectModal({ project, onClose }) {
 
           <div className="flex flex-wrap gap-2.5 mt-8 pt-6 border-t border-[var(--line)]">
             {project.live && (
-              <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn" style={{ background: project.accent, color: '#fff' }}>
+              <a href={project.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
                 {project.liveLabel}
                 <ArrowIcon className="w-3.5 h-3.5" />
               </a>

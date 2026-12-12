@@ -148,7 +148,10 @@ async function main() {
   }
 
   const byId = new Map([...kept, ...fresh].map((p) => [p.id, p]));
-  const pins = [...byId.values()].map(tidy).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id)).slice(0, KEEP);
+  // Keep the bundled originals featured on the homepage and in the About slideshow.
+  const pins = [...byId.values()].map(tidy)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id))
+    .filter((pin, index) => index < KEEP || pin.local);
   if (!pins.length) throw new Error('found no pins I made');
 
   const saved = Object.values(seen).filter((v) => v === 'saved').length;

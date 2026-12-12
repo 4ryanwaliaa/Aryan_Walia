@@ -1,312 +1,249 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowIcon } from './shared';
+import React, { useEffect, useRef, useState } from 'react';
+import { useMotionSettings } from './Motion';
+import BrandIcon from './Icons';
+import PinPhoto from './PinPhoto';
+import styles from '../styles/PinSheet.module.css';
 
-/* ─── Photos as a contact sheet ───
-   The pins I made, laid out as strips of film on a light table. Each frame keeps its real shape,
-   carries the camera-style date stamp of the day it went up, and develops from a negative the
-   first time the sheet comes into view. On a mouse, a loupe follows the pointer and magnifies
-   whatever frame it is over. Click or tap a frame to open it large, then move with the arrows,
-   the arrow keys or a swipe. */
+const SLIDE_MS = 5000;
+const number = (value) => String(value).padStart(2, '0');
+const posted = (date) =>
+  date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 
-const ZOOM = 2.4;
-const LOUPE = 190;
+// Open with two night shots if they are still in the feed.
+const lead = ['760967668380308704', '760967668380308661'];
 
-/* '26 10 07, the way a film camera prints it in the corner */
-const stamp = (date) => (date ? `'${date.slice(2, 4)} ${date.slice(5, 7)} ${date.slice(8, 10)}` : '');
-const longDate = (date) =>
-  date ? new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
-const ratio = (pin) => (pin.w && pin.h ? pin.w / pin.h : 16 / 9);
-const label = (pin, i, total) => `Photo ${i + 1} of ${total}${pin.title ? `, ${pin.title}` : ''}${pin.date ? `, ${longDate(pin.date)}` : ''}`;
+const symbols = {
+  play: 'M6 3v18l14-9z',
+  pause: 'M8 4v16M16 4v16',
+  film: 'M3 4h18v16H3z M3 8h18M3 16h18M8 4v4m0 8v4m8-16v4m0 8v4',
+  grid: 'M3 3h7v9H3zM14 3h7v5h-7zM3 16h7v5H3zM14 12h7v9h-7z',
+  expand: 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',
+  close: 'm5 5 14 14M5 19 19 5',
+  next: 'M4 12h16m-7-7 7 7-7 7',
+  previous: 'M20 12H4m7-7-7 7 7 7',
+  external: 'M5 19 19 5M8 5h11v11',
+};
 
-export default function PinSheet({ pins, profileUrl }) {
-  const sheetRef = useRef(null);
-  const loupeRef = useRef(null);
-  const reduce = useReducedMotion();
-  const [stage, setStage] = useState('positive');
-  const [open, setOpen] = useState(null);
-  const total = pins.length;
-
-  /* Develop once. The server sends the sheet already developed, so it reads fine without
-     JavaScript; the negative is only applied here, while the sheet is still off screen. */
-  useEffect(() => {
-    const el = sheetRef.current;
-    if (!el || reduce || typeof IntersectionObserver === 'undefined') return undefined;
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) return undefined;
-    setStage('negative');
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStage('positive');
-          io.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -25% 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [reduce]);
-
-  /* The loupe: one element, one write per frame, pointer devices only. */
-  useEffect(() => {
-    const sheet = sheetRef.current;
-    const loupe = loupeRef.current;
-    if (!sheet || !loupe || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
-    let raf = 0;
-    let state = null;
-
-    const paint = () => {
-      raf = 0;
-      if (!state) {
-        loupe.dataset.on = 'false';
-        document.documentElement.removeAttribute('data-loupe');
-        return;
-      }
-      const { frame, x, y } = state;
-      const img = frame.querySelector('img');
-      const r = img.getBoundingClientRect();
-      const w = Number(frame.dataset.w) || 16;
-      const h = Number(frame.dataset.h) || 9;
-      /* the frame crops its picture (object-fit: cover); undo that to find the spot under the pointer */
-      const s = Math.max(r.width / w, r.height / h);
-      const dw = w * s;
-      const dh = h * s;
-      const px = x - r.left - (r.width - dw) / 2;
-      const py = y - r.top - (r.height - dh) / 2;
-      if (loupe.dataset.src !== frame.dataset.big) {
-        loupe.dataset.src = frame.dataset.big;
-        loupe.style.backgroundImage = `url("${frame.dataset.big}"), url("${img.currentSrc || img.src}")`;
-      }
-      loupe.style.backgroundSize = `${dw * ZOOM}px ${dh * ZOOM}px`;
-      loupe.style.backgroundPosition = `${LOUPE / 2 - px * ZOOM}px ${LOUPE / 2 - py * ZOOM}px`;
-      loupe.style.translate = `${x - LOUPE / 2}px ${y - LOUPE / 2}px`;
-      loupe.dataset.on = 'true';
-      document.documentElement.setAttribute('data-loupe', 'on');
-    };
-    const move = (e) => {
-      const frame = e.target instanceof Element ? e.target.closest('.frame') : null;
-      state = frame && sheet.dataset.stage !== 'negative' ? { frame, x: e.clientX, y: e.clientY } : null;
-      if (!raf) raf = window.requestAnimationFrame(paint);
-    };
-    const leave = () => {
-      state = null;
-      if (!raf) raf = window.requestAnimationFrame(paint);
-    };
-    sheet.addEventListener('pointermove', move, { passive: true });
-    sheet.addEventListener('pointerleave', leave);
-    window.addEventListener('scroll', leave, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      sheet.removeEventListener('pointermove', move);
-      sheet.removeEventListener('pointerleave', leave);
-      window.removeEventListener('scroll', leave);
-      document.documentElement.removeAttribute('data-loupe');
-    };
-  }, []);
-
-  if (!total) return null;
-
+function Icon({ name }) {
   return (
-    <>
-      <div className="lighttable">
-        <div ref={sheetRef} className="sheet" data-stage={stage} role="list" aria-label="Photos I posted to Pinterest">
-          {pins.map((pin, i) => {
-            const a = ratio(pin);
-            return (
-              <button
-                key={pin.id || pin.url}
-                type="button"
-                role="listitem"
-                className="frame"
-                data-w={pin.w || 16}
-                data-h={pin.h || 9}
-                data-big={pin.big || pin.img}
-                style={{ '--a': a, '--i': i }}
-                onClick={() => setOpen(i)}
-                aria-label={`Open ${label(pin, i, total)}`}
-              >
-                <span className="frame-edge" aria-hidden="true">
-                  <span>{i + 1}</span>
-                  <span>{i + 1}A</span>
-                </span>
-                <span className="frame-pic">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={pin.img} alt={pin.alt || pin.title || ''} loading="lazy" decoding="async" draggable={false} referrerPolicy="no-referrer" />
-                  {pin.date && (
-                    <span className="frame-date" aria-hidden="true">
-                      {stamp(pin.date)}
-                    </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-          <span className="sheet-fill" aria-hidden="true" />
-        </div>
-        <div ref={loupeRef} className="loupe" data-on="false" aria-hidden="true" />
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 mt-5">
-        <p className="mono text-[10.5px] tracking-[0.1em] uppercase text-[var(--text-faint)]">
-          <span className="hidden [@media(hover:hover)]:inline">Hover to look closer, click to open</span>
-          <span className="[@media(hover:hover)]:hidden">Tap a frame to open it</span>
-        </p>
-        <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-          Everything I have posted
-          <ArrowIcon className="w-3.5 h-3.5" />
-        </a>
-      </div>
-
-      <AnimatePresence>
-        {open !== null && <Viewer pins={pins} index={open} setIndex={setOpen} onClose={() => setOpen(null)} reduce={reduce} />}
-      </AnimatePresence>
-    </>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d={symbols[name]} />
+    </svg>
   );
 }
 
-/* ─── One photo, large ─── */
-function Viewer({ pins, index, setIndex, onClose, reduce }) {
-  const dialogRef = useRef(null);
-  const closeRef = useRef(null);
-  const total = pins.length;
-  const pin = pins[index];
-  const [dir, setDir] = useState(1);
-
-  const go = useCallback(
-    (step) => {
-      setDir(step);
-      setIndex((i) => (i + step + total) % total);
-    },
-    [setIndex, total]
+function PinLink({ href, children }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={styles.link}>
+      {children}
+      <Icon name="external" />
+    </a>
   );
+}
 
-  const handlers = useRef({});
-  handlers.current = { go, onClose };
+function FrameInfo({ pin, index, total, playing = false }) {
+  return (
+    <div className={styles.info} aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
+      <span className={styles.counter}>
+        <span>Frame {number(index + 1)}</span> / {number(total)}
+      </span>
+      <strong>{pin.title}</strong>
+      {pin.date && <time dateTime={pin.date}>{posted(pin.date)}</time>}
+      <PinLink href={pin.url}>Open pin</PinLink>
+    </div>
+  );
+}
+
+function Step({ direction, preview, onClick }) {
+  return (
+    <button
+      type="button"
+      aria-label={direction === 'previous' ? 'Previous photo' : 'Next photo'}
+      className={styles[direction]}
+      onClick={onClick}
+    >
+      {preview && <PinPhoto pin={preview} key={preview.id} decorative />}
+      <span className={styles.iconButton}><Icon name={direction} /></span>
+    </button>
+  );
+}
+
+export default function PinSheet({ pins, profileUrl, initialPin }) {
+  const first = lead.map((id) => pins.find((pin) => pin.id === id)).filter(Boolean);
+  const frames = [...first, ...pins.filter((pin) => !lead.includes(pin.id))];
+  const total = frames.length;
+  const [grid, setGrid] = useState(false);
+  const initialIndex = Math.max(0, frames.findIndex((pin) => pin.id === initialPin));
+  const [index, setIndex] = useState(initialIndex);
+  useEffect(() => { setIndex(initialIndex); }, [initialIndex]);
+  const [expanded, setExpanded] = useState(false);
+  const { enabled } = useMotionSettings();
+  const [playing, setPlaying] = useState(false);
+  const strip = useRef(null);
+  const lightbox = useRef(null);
+  const gesture = useRef(null);
+  const selected = frames[index];
+
+  // Scroll the strip alone. Using scrollIntoView here can jump the entire page to Photos on load.
+  useEffect(() => {
+    const rail = strip.current;
+    const thumb = rail?.children[index];
+    if (!thumb) return;
+    if (rail.contains(document.activeElement)) thumb.focus({ preventScroll: true });
+    rail.scrollTo({ left: thumb.offsetLeft - (rail.clientWidth - thumb.offsetWidth) / 2 });
+  }, [grid, index]);
 
   useEffect(() => {
-    const opener = document.activeElement;
-    closeRef.current?.focus();
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        handlers.current.onClose();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        handlers.current.go(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        handlers.current.go(-1);
-      } else if (e.key === 'Tab' && dialogRef.current) {
-        const items = [...dialogRef.current.querySelectorAll('a[href], button')].filter((el) => el.getClientRects().length);
-        if (!items.length) return;
-        const first = items[0];
-        const last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    const prev = document.body.style.overflow;
+    if (!expanded) return undefined;
+    const saved = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prev;
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-    };
-  }, []);
+    return () => { document.body.style.overflow = saved; };
+  }, [expanded]);
 
-  const onDragEnd = (_, info) => {
-    if (info.offset.x < -80 || info.velocity.x < -500) go(1);
-    else if (info.offset.x > 80 || info.velocity.x > 500) go(-1);
+  useEffect(() => {
+    if (!expanded || !enabled) setPlaying(false);
+  }, [expanded, enabled]);
+
+  useEffect(() => {
+    if (!playing || !expanded || !enabled) return;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % total), SLIDE_MS);
+    const pause = () => { if (document.hidden) setPlaying(false); };
+    document.addEventListener('visibilitychange', pause);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', pause);
+    };
+  }, [playing, expanded, enabled, index, total]);
+
+  function open(i, autoplay = false) {
+    setPlaying(autoplay);
+    setIndex(i);
+    setExpanded(true);
+    lightbox.current.showModal();
+  }
+
+  const adjacent = (delta) => (index + delta + total) % total;
+  const selectFrame = (i) => { setPlaying(false); setIndex(i); };
+  const previous = () => selectFrame(adjacent(-1));
+  const next = () => selectFrame(adjacent(1));
+
+  function navigate(event) {
+    if ((grid && !expanded) || event.altKey || event.ctrlKey || event.metaKey) return;
+    switch (event.key) {
+      case 'ArrowLeft': previous(); break;
+      case 'ArrowRight': next(); break;
+      case 'Home': selectFrame(0); break;
+      case 'End': selectFrame(total - 1); break;
+      default: return;
+    }
+    event.preventDefault();
+  }
+
+  const swipe = {
+    onTouchStart(event) {
+      gesture.current = event.touches.length === 1 ? event.touches[0] : null;
+    },
+    onTouchEnd(event) {
+      const origin = gesture.current;
+      gesture.current = null;
+      if (!origin) return;
+      const dx = event.changedTouches[0].clientX - origin.clientX;
+      const dy = event.changedTouches[0].clientY - origin.clientY;
+      if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) {
+        if (event.cancelable) event.preventDefault();
+        if (dx < 0) next();
+        else previous();
+      }
+    },
   };
 
+  if (!total) return <PinLink href={profileUrl}><BrandIcon name="pinterest" size={18} />Pinterest</PinLink>;
+
   return (
-    <motion.div
-      ref={dialogRef}
-      className="viewer"
-      role="dialog"
-      aria-modal="true"
-      aria-label={label(pin, index, total)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
-      onClick={onClose}
-    >
-      <div className="viewer-top" onClick={(e) => e.stopPropagation()}>
-        <p className="mono text-[11px] tracking-[0.12em] uppercase">
-          Frame {String(index + 1).padStart(2, '0')} <span className="opacity-50">/ {String(total).padStart(2, '0')}</span>
-        </p>
-        <button ref={closeRef} type="button" onClick={onClose} className="viewer-btn" aria-label="Close">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
+    <div className={styles.gallery} role="region" aria-label="My Pinterest photos" onKeyDown={navigate}>
+      <div className={styles.toolbar}>
+        <div role="group" aria-label="Gallery layout">
+          <button type="button" aria-pressed={!grid} onClick={() => setGrid(false)}>
+            <Icon name="film" /> Filmstrip
+          </button>
+          <button type="button" aria-pressed={grid} onClick={() => setGrid(true)}>
+            <Icon name="grid" /> Grid
+          </button>
+        </div>
+        {total > 1 && enabled && (
+          <button type="button" className={styles.play} aria-haspopup="dialog" onClick={() => open(index, true)}
+            title="Start slideshow" aria-label="Start slideshow">
+            <Icon name="play" /><span>Slideshow</span>
+          </button>
+        )}
+        <PinLink href={profileUrl}><BrandIcon name="pinterest" size={18} />Pinterest</PinLink>
       </div>
 
-      <div className="viewer-stage">
-        <AnimatePresence initial={false} custom={dir} mode="popLayout">
-          <motion.div
-            key={pin.id || pin.url}
-            className="viewer-pic"
-            custom={dir}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 60, filter: 'invert(1) sepia(0.5) saturate(1.6)' }}
-            animate={{ opacity: 1, x: 0, filter: 'invert(0) sepia(0) saturate(1)' }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -60 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            drag="x"
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.6}
-            onDragEnd={onDragEnd}
-            onClick={(e) => e.stopPropagation()}
-            style={{ '--a': ratio(pin), touchAction: 'pan-y' }}
+      {!grid && (
+        <div className={styles.stage}>
+          {total > 1 && <Step direction="previous" onClick={previous} preview={frames[adjacent(-1)]} />}
+          <button
+            className={styles.feature}
+            data-portrait={selected.h > selected.w}
+            type="button"
+            aria-label={`Expand photo ${index + 1}, ${selected.title || posted(selected.date)}`}
+            aria-haspopup="dialog"
+            onClick={() => open(index)}
+            {...swipe}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={pin.big || pin.img}
-              srcSet={pin.full ? `${pin.big} 736w, ${pin.full} 1600w` : undefined}
-              sizes="(max-width: 640px) 100vw, 1100px"
-              alt={pin.alt || pin.title || ''}
-              draggable={false}
-              referrerPolicy="no-referrer"
-            />
-            {pin.date && (
-              <span className="frame-date is-big" aria-hidden="true">
-                {stamp(pin.date)}
-              </span>
-            )}
-          </motion.div>
-        </AnimatePresence>
+            <PinPhoto key={selected.id} pin={selected} large />
+            <span className={styles.iconButton}><Icon name="expand" /></span>
+          </button>
+          {total > 1 && <Step direction="next" onClick={next} preview={frames[adjacent(1)]} />}
+          <FrameInfo pin={selected} index={index} total={total} />
+        </div>
+      )}
+
+      <div className={grid ? styles.grid : styles.strip} ref={grid ? null : strip} role="group" aria-label="Choose a photo">
+        {frames.map((pin, i) => (
+          <button
+            key={pin.id}
+            type="button"
+            className={styles.thumb}
+            style={{ '--aspect': pin.w && pin.h ? pin.w / pin.h : 16 / 9 }}
+            aria-label={`${grid ? 'Expand' : 'Show'} photo ${i + 1} of ${total}, ${pin.title || pin.alt || posted(pin.date)}`}
+            aria-current={i === index ? 'true' : undefined}
+            aria-haspopup={grid ? 'dialog' : undefined}
+            tabIndex={grid || i === index ? 0 : -1}
+            onClick={() => grid ? open(i) : setIndex(i)}
+          >
+            <PinPhoto pin={pin} decorative />
+            <span>{number(i + 1)}</span>
+          </button>
+        ))}
       </div>
 
-      <div className="viewer-bar" onClick={(e) => e.stopPropagation()}>
-        <div className="min-w-0">
-          {pin.title && <p className="viewer-title">{pin.title}</p>}
-          {pin.date && <p className="mono text-[10.5px] tracking-[0.1em] uppercase opacity-60 mt-1">Posted {longDate(pin.date)}</p>}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button type="button" onClick={() => go(-1)} className="viewer-btn" aria-label="Previous photo">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5m0 0l6 6m-6-6l6-6" />
-            </svg>
-          </button>
-          <button type="button" onClick={() => go(1)} className="viewer-btn" aria-label="Next photo">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6" />
-            </svg>
-          </button>
-          <a href={pin.url} target="_blank" rel="noopener noreferrer" className="viewer-open">
-            On Pinterest
-            <ArrowIcon className="w-3.5 h-3.5" />
-          </a>
-        </div>
-      </div>
-    </motion.div>
+      <dialog ref={lightbox} className={styles.lightbox} aria-label="Expanded photo" onClose={() => setExpanded(false)}>
+        <button type="button" aria-label="Close photo" className={styles.iconButton} onClick={() => lightbox.current.close()}>
+          <Icon name="close" />
+        </button>
+        {expanded && (
+          <>
+            {total > 1 && enabled && (
+              <button type="button" className={styles.playback} onClick={() => setPlaying(!playing)}
+                aria-label={playing ? 'Pause slideshow' : 'Play slideshow'}>
+                <Icon name={playing ? 'pause' : 'play'} /> {playing ? 'Pause' : 'Play'}
+              </button>
+            )}
+            {playing && <span key={selected.id} aria-hidden="true" className={styles.timer} style={{ animationDuration: SLIDE_MS + 'ms' }} />}
+            {total > 1 && <Step direction="previous" onClick={previous} />}
+            <div
+              className={styles.full}
+              onClick={(event) => { if (event.currentTarget === event.target) lightbox.current.close(); }}
+              {...swipe}
+            >
+              <PinPhoto key={selected.id} pin={selected} large eager />
+            </div>
+            {total > 1 && <Step direction="next" onClick={next} />}
+            <FrameInfo pin={selected} index={index} total={total} playing={playing} />
+          </>
+        )}
+      </dialog>
+    </div>
   );
 }

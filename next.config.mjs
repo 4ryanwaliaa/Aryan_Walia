@@ -4,7 +4,6 @@ const nextConfig = {
   output: 'export',
   trailingSlash: true,
   basePath: '/Aryan_Walia',
-  assetPrefix: '/Aryan_Walia/',
   images: {
     unoptimized: true
   }

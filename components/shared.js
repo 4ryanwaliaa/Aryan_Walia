@@ -4,10 +4,11 @@ import { projects } from './portfolioData';
 
 /* Static imports so the GitHub Pages basePath is applied to every asset URL. */
 import wakeMeIcon from '../public/wakeme-icon.png';
-import myreconLogo from '../public/myrecon-logo.svg';
+import myosintLogo from '../public/brand/myosint.svg';
+import myreconAndroid from '../public/brand/myrecon-android.png';
 import bugsnapsLogo from '../public/bugsnaps-logo.svg';
 import endpointradarLogo from '../public/endpointradar-logo.svg';
-import mypentestLogo from '../public/mypentest-logo.svg';
+import mypentestLogo from '../public/brand/mypentest.svg';
 import personalLogo from '../public/personal-logo.svg';
 import phishlensLogo from '../public/phishlens-logo.svg';
 import rakshakLogo from '../public/rakshak-logo.svg';
@@ -16,18 +17,17 @@ import phishingLogo from '../public/phishing-logo.svg';
 /* Screenshots of the live products, captured from the real sites. */
 import shotMypentest from '../public/shots/mypentest.jpg';
 import shotReport from '../public/shots/mypentest-report.jpg';
-import shotMyrecon from '../public/shots/myrecon.jpg';
-import shotMyreconHome from '../public/shots/myrecon-home.jpg';
+import shotMyosint from '../public/shots/myosint.jpg';
 import shotBugsnaps from '../public/shots/bugsnaps.jpg';
 import shotPersonal from '../public/shots/personal.jpg';
 import shotEndpointradar from '../public/shots/endpointradar.jpg';
 import shotPhishlens from '../public/shots/phishlens.jpg';
 import shotRakshak from '../public/shots/rakshak.jpg';
-import posterWakeme from '../public/apps/wakeme-1.jpg';
 
 export const LOGOS = {
   mypentest: mypentestLogo,
-  myrecon: myreconLogo,
+  myrecon: myosintLogo,
+  myreconAndroid,
   bugsnaps: bugsnapsLogo,
   personal: personalLogo,
   endpointradar: endpointradarLogo,
@@ -42,27 +42,12 @@ export const SHOTS = {
     { src: shotMypentest, url: 'bugsnaps.in/mypentest' },
     { src: shotReport, url: 'bugsnaps.in/mypentest/example-report' },
   ],
-  myrecon: [
-    { src: shotMyreconHome, url: 'myrecon.xyz' },
-    { src: shotMyrecon, url: 'myrecon.xyz' },
-  ],
+  myrecon: [{ src: shotMyosint, url: 'myosintapp.com' }],
   endpointradar: [{ src: shotEndpointradar, url: 'bugsnaps.in/endpointradar' }],
   phishlens: [{ src: shotPhishlens, url: 'bugsnaps.in/phishing-detector' }],
   bugsnaps: [{ src: shotBugsnaps, url: 'bugsnaps.in' }],
   personal: [{ src: shotPersonal, url: 'bugsnaps.in/personal' }],
   rakshak: [{ src: shotRakshak, url: '4ryanwalia.github.io/Rakshak---Car' }],
-};
-
-/* Images shown beside a name while you hover it (hero list, work index). */
-export const PREVIEWS = {
-  bugsnaps: shotBugsnaps,
-  myrecon: shotMyreconHome,
-  wakeme: posterWakeme,
-  personal: shotPersonal,
-  mypentest: shotMypentest,
-  rakshak: shotRakshak,
-  endpointradar: shotEndpointradar,
-  phishlens: shotPhishlens,
 };
 
 /* A product video on my YouTube channel. */
@@ -134,7 +119,7 @@ export function ProjectMark({ project, size = 48, rounded = 'rounded-xl', classN
 /* A screenshot dressed in minimal browser chrome. `height` crops it from the top. */
 export function BrowserFrame({ shot, height, className = '', sizes = '(min-width: 1024px) 600px, 100vw', priority = false }) {
   return (
-    <div className={`plate rounded-[3px] overflow-hidden border border-[var(--text)] shadow-[6px_6px_0_0_rgba(22,21,15,0.16)] ${className}`}>
+    <div className={`rounded-md overflow-hidden border border-[var(--line-strong)] ${className}`}>
       <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--line)] bg-[var(--tint-1)]">
         <span className="flex gap-1 flex-shrink-0">
           <span className="w-2 h-2 bg-[var(--tint-3)]" />
@@ -160,33 +145,14 @@ export function StatusPill({ project }) {
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-[2px] px-2 py-1 mono text-[10px] tracking-wider whitespace-nowrap"
-      style={{ background: `${project.accent}14`, color: project.accent }}
+      style={{ background: "var(--tint-2)", color: "var(--text-dim)" }}
     >
       {project.live && (
         <span className="relative flex h-1.5 w-1.5">
-          <span className="relative inline-flex h-1.5 w-1.5" style={{ background: project.accent }} />
+          <span className="relative inline-flex h-1.5 w-1.5" style={{ background: "var(--accent)" }} />
         </span>
       )}
       {project.status}
-    </span>
-  );
-}
-
-/* Five stars with a fractional fill, e.g. 4.7 fills 94% of the row. */
-export function Stars({ rating, color = 'var(--sev-high)', className = '' }) {
-  const pct = Math.max(0, Math.min(100, (rating / 5) * 100));
-  return (
-    <span className={`relative inline-flex ${className}`} role="img" aria-label={`${rating} out of 5 stars`}>
-      <span className="flex text-[var(--tint-3)]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <StarIcon key={i} className="w-3.5 h-3.5" />
-        ))}
-      </span>
-      <span className="absolute inset-0 flex overflow-hidden" style={{ width: `${pct}%`, color }}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <StarIcon key={i} className="w-3.5 h-3.5 flex-shrink-0" />
-        ))}
-      </span>
     </span>
   );
 }

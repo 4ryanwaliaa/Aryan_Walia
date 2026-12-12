@@ -1,121 +1,99 @@
-import React, { useState } from 'react';
-import { profile, heroBuild, credentials } from './portfolioData';
-import { Magnetic, PreviewFloat, Redact } from './fx';
-import { ArrowIcon, PREVIEWS, StarIcon } from './shared';
+import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
+import { useInView } from 'framer-motion';
+import CityMotion from './CityMotion';
+import { useMotionSettings } from './Motion';
+import { profile, now } from './portfolioData';
+import Icon from './Icons';
+import { SocialLinks } from './SiteFrame';
+import skyline from '../public/rooftop.webp';
 
-/* The opening of the page, in the order it should be read:
-   what I do, what I build, then the proof that I am who I say. */
-export default function Hero({ onXray }) {
-  const [hover, setHover] = useState(null);
+function LocalTime() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Kolkata',
+    });
+    const tick = () => setTime(format.format(new Date()));
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
-    <section id="top" className="relative pt-24 md:pt-28 pb-14 md:pb-20" data-xray="hero · identity">
-      <div className="relative w-full max-w-6xl mx-auto px-5 md:px-8">
-        {/* the sheet's header line */}
-        <div className="flex items-center justify-between gap-4 mono text-[10px] tracking-[0.2em] uppercase text-[var(--text-faint)] pb-4 border-b border-[var(--line)]">
-          <span>{profile.name}</span>
-          <span className="hidden sm:inline">{profile.location}</span>
-          <span className="text-[var(--accent)]">{profile.title}</span>
-        </div>
+    <div className="location mono">
+      <Icon name="location" size={16} /> Delhi NCR, IN
+      <span className="clock">{time} IST</span>
+    </div>
+  );
+}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-end pt-8 md:pt-10">
-          <h1 className="lg:col-span-8 display text-[3.2rem] leading-[0.9] sm:text-[4.8rem] lg:text-[6rem] text-[var(--text)]">
-            <span className="block">I build and</span>
-            <span className="block">
-              <Redact delay={0.15} tone="flag">
-                break
-              </Redact>{' '}
-              <Redact delay={0.32} tone="pen">
-                software.
-              </Redact>
-            </span>
-          </h1>
+const lines = ['and break software.', 'security tools.', 'Android apps.', 'web platforms.', 'ML models.'];
 
-          <div className="lg:col-span-4 lg:pb-3">
-            <p className="lede">
-              I&apos;m <strong>Aryan Walia</strong>. I design, ship and secure every product myself, from the first sketch to the
-              store listing.
-            </p>
-            <div className="flex flex-wrap items-center gap-3 mt-6">
-              <Magnetic>
-                <a href="#work" className="btn btn-primary">
-                  See the work
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14m0 0l-6-6m6 6l6-6" />
-                  </svg>
-                </a>
-              </Magnetic>
-              <a href="./Aryan_Walia.pdf?v=20261028" download="Aryan_Walia_Resume.pdf" className="btn btn-ghost">
-                Resume
-              </a>
-            </div>
+function TypeLine() {
+  const ref = useRef(null);
+  const active = useInView(ref);
+  const { enabled } = useMotionSettings();
+  const [text, setText] = useState(lines[0]);
+  useEffect(() => {
+    if (!enabled || !active) return;
+    let id;
+    let index = 0;
+    let count = lines[0].length;
+    let removing = true;
+    const step = () => {
+      const line = lines[index];
+      count += removing ? -1 : 1;
+      setText(line.slice(0, count));
+      let wait = removing ? 34 : 76;
+      if (count === 0) {
+        removing = false;
+        index = (index + 1) % lines.length;
+        wait = 180;
+      } else if (count === line.length) {
+        removing = true;
+        wait = index ? 2100 : 4200;
+      }
+      id = setTimeout(step, wait);
+    };
+    setText(lines[0]);
+    id = setTimeout(step, 3400);
+    return () => clearTimeout(id);
+  }, [enabled, active]);
+  const current = enabled ? text : lines[0];
+  return (
+    <p className="slogan" ref={ref}>
+      <span className="sr-only">I build and break software. I make security tools, Android apps, web platforms and ML models.</span>
+      <span aria-hidden="true">I build {current.startsWith('and ')
+        ? <>{current.slice(0, 4)}<em>{current.slice(4, 9)}</em>{current.slice(9)}</>
+        : <em>{current}</em>}{enabled && <i className="type-caret" />}</span>
+    </p>
+  );
+}
+
+export default function Hero() {
+  return (
+    <section id="top" className="hero" data-xray="identity">
+      <div className="scene" aria-hidden="true">
+        <Image src={skyline} alt="" priority fetchPriority="high" />
+        <CityMotion />
+      </div>
+      <div className="wrap hero-layout">
+        <div className="hero-copy">
+          <p className="hero-role mono"><span aria-hidden="true" />{profile.title}</p>
+          <h1 className="display">{profile.name}<span>.</span></h1>
+          <TypeLine />
+          <p className="current">{now.role} at <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">{now.org}</a>. Founder of <a href={profile.bugsnaps} target="_blank" rel="noopener noreferrer">BugSnaps</a>.</p>
+          <div className="hero-actions">
+            <a href="#work" className="btn btn-primary">View work <Icon name="down" size={17} /></a>
+            <a href="./Aryan_Walia.pdf" download="Aryan_Walia_Resume.pdf" className="btn btn-ghost">Resume <Icon name="download" size={18} /></a>
           </div>
         </div>
-
-        {/* what I build: each name is a link, and shows the thing itself while you hover it */}
-        <div className="mt-10 md:mt-12 pt-5 border-t border-[var(--line-strong)]">
-          <p className="mono text-[10px] tracking-[0.2em] uppercase text-[var(--text-faint)]">Right now I build</p>
-          <ul className="build-list display mt-3" onMouseLeave={() => setHover(null)}>
-            {heroBuild.map((b, i) => (
-              <li key={b.label}>
-                <a
-                  href={b.href}
-                  className="build-item"
-                  onMouseEnter={() => setHover(b.shot || null)}
-                  onFocus={() => setHover(b.shot || null)}
-                  onBlur={() => setHover(null)}
-                >
-                  {b.label}
-                </a>
-                {i < heroBuild.length - 1 ? (
-                  <span className="build-sep" aria-hidden="true">
-                    /
-                  </span>
-                ) : (
-                  <span className="text-[var(--accent)]">.</span>
-                )}
-              </li>
-            ))}
-          </ul>
+        <div className="hero-floor">
+          <SocialLinks />
+          <a href="#work" className="scroll-cue mono"><Icon name="mouse" size={18} /> Scroll to explore</a>
+          <LocalTime />
         </div>
-        <PreviewFloat image={hover ? PREVIEWS[hover] : null} />
-
-        {/* the credentials: each one links to where it can be checked */}
-        <dl className="creds mt-10 md:mt-12">
-          {credentials.map((c) => (
-            <a key={c.k} href={c.href} target="_blank" rel="noopener noreferrer" className="cred group">
-              <dt className="mono text-[10px] tracking-[0.16em] uppercase text-[var(--text-faint)] flex items-center justify-between gap-2">
-                {c.k}
-                <ArrowIcon className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </dt>
-              <dd className="display text-[1.7rem] md:text-[2.1rem] leading-none mt-3 text-[var(--text)] flex items-center gap-1.5">
-                {c.v}
-                {c.star && <StarIcon className="w-5 h-5 text-[var(--sev-high)]" />}
-              </dd>
-              {c.sub && <dd className="mono text-[10px] text-[var(--text-faint)] mt-2">{c.sub}</dd>}
-            </a>
-          ))}
-        </dl>
-
-        <button
-          type="button"
-          onClick={onXray}
-          className="group mt-8 inline-flex items-center gap-2.5 mono text-[11px] text-[var(--text-faint)] hover:text-[var(--text)] transition-colors text-left"
-        >
-          <span className="inline-flex items-center justify-center w-6 h-6 border border-[var(--line-strong)] group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] transition-colors">
-            <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path strokeLinecap="round" d="M11 7.5v7M7.5 11h7M20 20l-3.6-3.6" />
-            </svg>
-          </span>
-          <span>
-            X-ray this page
-            <span className="hidden md:inline">
-              , or press <kbd className="kbd">X</kbd> anywhere
-            </span>
-            <span className="md:hidden">, then drag the lens</span>
-          </span>
-        </button>
       </div>
     </section>
   );

@@ -1,197 +1,136 @@
-import React, { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, useScroll, useSpring } from 'framer-motion';
-import { reveal } from './fx';
 import SectionHead from './SectionHead';
-import { ArrowIcon } from './shared';
-import {
-  profile,
-  experience,
-  education,
-  certifications,
-  contactTopics,
-} from './portfolioData';
+import Icon from './Icons';
+import { SocialLinks } from './SiteFrame';
+import { profile, experience, education, certifications, contactTopics } from './portfolioData';
+import PinPhoto from './PinPhoto';
+import board from './pins.json';
+import styles from '../styles/Sections.module.css';
 
-/* ─── EXPERIENCE + EDUCATION + CERTS ─── */
-export function Journey() {
-  const railRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: railRef, offset: ['start 75%', 'end 55%'] });
-  const drawn = useSpring(scrollYProgress, { stiffness: 120, damping: 28, restDelta: 0.001 });
-
+function Role({ item }) {
+  const label = (
+    <>
+      <span className={styles.job}>
+        <strong>{item.role}</strong>
+        <span>{item.org}</span>
+      </span>
+      <span className={`mono ${styles.period}`} data-current={item.current}>{item.period}</span>
+    </>
+  );
+  if (!item.points.length) return <div className={styles.fixedRole}>{label}</div>;
   return (
-    <section id="journey" className="scroll-mt-20 pb-24 md:pb-32">
-      <SectionHead index="04" title="Experience" line="Where I have worked, what I studied, and the certifications behind the work." />
+    <details open={item.current}>
+      <summary>{label}<Icon name="plus" size={17} /></summary>
+      <ul>{item.points.map((text) => <li key={text}>{text}</li>)}</ul>
+    </details>
+  );
+}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-        {/* experience: a rail that draws itself as you scroll */}
-        <div ref={railRef} className="lg:col-span-7 relative pl-8 md:pl-10">
-          <div className="absolute left-[5px] top-3 bottom-3 w-px bg-[var(--line-strong)]" aria-hidden="true" />
-          <motion.div
-            className="absolute left-[5px] top-3 bottom-3 w-px origin-top bg-[var(--line-strong)]"
-            style={{ scaleY: drawn }}
-            aria-hidden="true"
-          />
-
-          {experience.map((item, i) => (
-            <motion.div key={item.role} {...reveal(Math.min(i * 0.06, 0.2))} className="group relative pb-8 last:pb-0">
-              <span className={`rail-dot -left-8 md:-left-10 ${item.current ? 'is-now' : ''}`} aria-hidden="true" />
-
-              {item.featured ? (
-                <div className="now-card card relative overflow-hidden p-6 md:p-7">
-                  <div className="now-card-perf" aria-hidden="true" />
-                  <div className="relative flex flex-wrap items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 mono text-[10px] tracking-[0.2em] text-[var(--accent)]">
-                      <span className="relative flex h-2 w-2">
-                        <span className="relative inline-flex h-2 w-2 bg-[var(--accent)]" />
-                      </span>
-                      CURRENT ROLE
-                    </span>
-                    <span className="mono text-[11px] text-[var(--text-dim)]">{item.period}</span>
-                  </div>
-                  <h3 className="relative display text-4xl md:text-5xl text-[var(--text)] mt-5">
-                    {item.role} <span className="font-medium text-[var(--text-dim)]">at</span> {item.org}
-                  </h3>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mono text-[11px] text-[var(--text-faint)]">
-                    {item.current && <span className="text-[var(--accent)]">NOW</span>}
-                    <span>{item.period}</span>
-                  </div>
-                  <h3 className="display text-2xl text-[var(--text)] mt-2 group-hover:text-[var(--accent)] transition-colors">{item.role}</h3>
-                  <p className="text-[var(--text-dim)] text-sm mt-1">{item.org}</p>
-                  <ul className="mt-3 space-y-1.5">
-                    {item.points.map((p, j) => (
-                      <li key={j} className="text-[var(--text-faint)] text-sm leading-relaxed">
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </motion.div>
-          ))}
+export function Journey() {
+  return (
+    <section id="journey" className="site-section">
+      <SectionHead title="Experience">
+        <Link href="/resume" className="text-link">Resume <Icon name="arrow" size={16} /></Link>
+      </SectionHead>
+      <div className={styles.journey}>
+        <div className={styles.history}>
+          {experience.map((item) => <Role key={item.org} item={item} />)}
         </div>
-
-        {/* education + certs */}
-        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-28 lg:self-start">
-          <motion.div {...reveal(0.05)} className="card p-6">
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-faint)] mb-4">Education</h3>
-            <div className="space-y-4">
-              {education.map((e) => (
-                <div key={e.name} className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[var(--text)] font-semibold text-[15px]">{e.name}</p>
-                    <p className="text-[var(--text-faint)] text-[13px] mt-0.5">{e.org}</p>
-                  </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="mono text-[11px] text-[var(--text-dim)]">{e.period}</p>
-                    <p className="mono text-[11px] text-[var(--accent)] mt-0.5">{e.note}</p>
-                  </div>
-                </div>
-              ))}
+        <aside className={styles.training}>
+          <h3 className="mono">Education</h3>
+          {education.map((e) => (
+            <div key={e.name}>
+              <div><strong>{e.name}</strong><span className="mono">{e.period}</span></div>
+              <div><span>{e.org}</span><span className="mono">{e.note}</span></div>
             </div>
-          </motion.div>
-
-          <motion.div {...reveal(0.1)} className="card p-6">
-            <h3 className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-faint)] mb-4">Certifications</h3>
-            <ul className="divide-y divide-[var(--line)]">
-              {certifications.map((c) => (
-                <li key={c.name} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
-                  <span className={`text-sm ${c.pending ? 'text-[var(--text-faint)]' : 'text-[var(--text)]'}`}>{c.name}</span>
-                  <span className="mono text-[10px] text-[var(--text-faint)] text-right">{c.issuer}</span>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        </div>
+          ))}
+          <h3 className="mono">Certifications</h3>
+          <ul>
+            {certifications.map((c) => <li key={c.name}><strong>{c.name}</strong>{c.issuer && <span>{c.issuer}</span>}</li>)}
+          </ul>
+        </aside>
       </div>
     </section>
   );
 }
 
-/* ─── CONTACT ─── */
+// Stable IDs keep the photo selection intact when a build imports new pins.
+const picks = ['760967668380308661', '760967668380546064', '760967668380308660', '760967668380648511'];
+const originals = picks.map((id) => board.pins.find((pin) => pin.id === id)).filter(Boolean);
+const photos = [...originals, ...board.pins.filter((pin) => !originals.includes(pin))].slice(0, 4);
+
+export function Journal() {
+  if (!photos.length) return null;
+  return (
+    <section id="journal" className="site-section" data-xray="photography">
+      <SectionHead title="Off the clock">
+        <Link href="/about#photos" className="text-link">Gallery <Icon name="arrow" size={16} /></Link>
+      </SectionHead>
+      <div className={styles.prints}>
+        {photos.map((pin) => (
+          <Link key={pin.id} href={{ pathname: '/about', query: { photo: pin.id }, hash: 'photos' }}
+            aria-label={`See photo in gallery, ${pin.alt || pin.title}`}>
+            <PinPhoto pin={pin} decorative />
+            <span className="mono">{pin.date} <Icon name="arrow" size={16} /></span>
+          </Link>
+        ))}
+      </div>
+      <div className={styles.journalLinks}>
+        <a className="text-link" href={board.created} target="_blank" rel="noopener noreferrer"><Icon name="pinterest" /> My Pinterest</a>
+        <Link className="text-link" href="/about#music"><Icon name="spotify" /> Listening</Link>
+        <Link className="text-link" href="/about#videos"><Icon name="youtube" /> Videos</Link>
+      </div>
+    </section>
+  );
+}
+
 export function Contact() {
-  const [topic, setTopic] = useState(contactTopics[0].id);
-  const [copied, setCopied] = useState(false);
-  const chosen = contactTopics.find((t) => t.id === topic);
-  const mailto = `mailto:${profile.email}?subject=${encodeURIComponent(chosen.subject)}`;
+  const [topic, setTopic] = useState(() => contactTopics.find((item) => item.id === 'other'));
+  const [status, setStatus] = useState('');
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      setStatus('Copied');
     } catch {
-      /* clipboard blocked: the mailto button still works */
+      setStatus('Select the address to copy it');
     }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus(''), 2300);
   };
 
   return (
-    <section id="contact" className="scroll-mt-24 pb-24">
-      <motion.div {...reveal()} className="card relative overflow-hidden p-7 md:p-14 rounded-[2px]">
-
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-7">
-            <p className="mono text-[10px] tracking-[0.2em] uppercase text-[var(--text-faint)]">05 · Contact</p>
-            <h2 className="display text-5xl md:text-7xl mt-5 text-[var(--text)]">Have something in mind?</h2>
-            <p className="lede mt-6 max-w-md">
-              Tell me what you&apos;re working on, or get in touch about a role. I read everything and reply myself.
-            </p>
-          </div>
-
-          <div className="lg:col-span-5">
-            <fieldset>
-              <legend className="mono text-[11px] uppercase tracking-[0.2em] text-[var(--text-faint)] mb-3">I&apos;m interested in</legend>
-              <div className="flex flex-wrap gap-2">
-                {contactTopics.map((t) => {
-                  const on = t.id === topic;
-                  return (
-                    <label key={t.id} className="cursor-pointer">
-                      <input
-                        type="radio"
-                        name="contact-topic"
-                        value={t.id}
-                        checked={on}
-                        onChange={() => setTopic(t.id)}
-                        className="peer sr-only"
-                      />
-                      <span
-                        className={`inline-block text-sm px-3.5 py-2 rounded-[2px] border transition-all duration-200 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)] ${
-                          on
-                            ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent font-semibold'
-                            : 'border-[var(--line-strong)] text-[var(--text-dim)] hover:text-[var(--text)] hover:border-[var(--line-strong)]'
-                        }`}
-                      >
-                        {t.label}
-                      </span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-
-            <a href={mailto} className="btn btn-primary w-full justify-center mt-6 py-4 text-[15px]">
-              Start the conversation
-              <ArrowIcon className="w-4 h-4" />
-            </a>
-
-            <div className="grid grid-cols-3 gap-2 mt-2">
-              <button type="button" onClick={copy} className="btn btn-ghost justify-center px-3 text-[13px]">
-                {copied ? 'Copied' : 'Copy email'}
-              </button>
-              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-ghost justify-center px-3 text-[13px]">
-                LinkedIn
-              </a>
-              <Link href="/resume" className="btn btn-ghost justify-center px-3 text-[13px]">
-                Resume
-              </Link>
-            </div>
-
-            <p className="mono text-[11px] text-[var(--text-faint)] mt-4 text-center">{profile.email}</p>
-          </div>
+    <section id="contact" className={styles.contact}>
+      <div>
+        <h2 className="display">Let&apos;s talk<span>.</span></h2>
+        <div className={styles.email}>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          <button onClick={copy} title="Copy email address" aria-label="Copy email address">
+            <Icon name={status === 'Copied' ? 'check' : 'copy'} size={19} />
+          </button>
+          <span aria-live="polite">{status}</span>
         </div>
-      </motion.div>
+        <SocialLinks />
+      </div>
+      <div className={styles.message}>
+        <fieldset>
+          <legend className="mono">What&apos;s on your mind?</legend>
+          <div className="flex flex-wrap gap-2">
+            {contactTopics.map((t) => (
+              <label key={t.id}>
+                <input type="radio" name="topic" className="sr-only" checked={t.id === topic.id} onChange={() => setTopic(t)} />
+                <span>{t.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <a href={`mailto:${profile.email}?subject=${encodeURIComponent(topic.subject)}`} className="btn btn-primary">
+          Send an email <Icon name="arrow" size={16} />
+        </a>
+      </div>
     </section>
   );
 }

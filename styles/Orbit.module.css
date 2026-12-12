@@ -1,0 +1,7 @@
+.orbit {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: auto;
+  user-select: none;
+}

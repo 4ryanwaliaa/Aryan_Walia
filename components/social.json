@@ -1,20 +1,20 @@
 {
   "handle": "4ryanwalia",
-  "fetched": "2026-11-16",
+  "fetched": "2026-12-12",
   "github": {
     "login": "4ryanwalia",
     "avatar": "https://avatars.githubusercontent.com/u/174216567?v=4",
     "url": "https://github.com/4ryanwalia",
-    "publicRepos": 18,
+    "publicRepos": 28,
     "since": "2024",
     "repos": [
       {
         "name": "Myrecon",
-        "desc": "Open-source OSINT toolkit for public username search, digital footprint audits, email breach checks, WHOIS, DNS and IP lookup. Web app, Python CLI and API.",
+        "desc": "MyOSINT web toolkit and Python CLI for public username search, digital-footprint self-audits, breach exposure and domain, DNS and IP research.",
         "lang": "HTML",
-        "stars": 3,
+        "stars": 5,
         "url": "https://github.com/4ryanwalia/Myrecon",
-        "pushed": "2026-11-16"
+        "pushed": "2026-12-12"
       },
       {
         "name": "EndpointRadar",
@@ -22,7 +22,7 @@
         "lang": "Python",
         "stars": 1,
         "url": "https://github.com/4ryanwalia/EndpointRadar",
-        "pushed": "2026-11-16"
+        "pushed": "2026-12-07"
       },
       {
         "name": "Rakshak---Car",
@@ -31,14 +31,6 @@
         "stars": 0,
         "url": "https://github.com/4ryanwalia/Rakshak---Car",
         "pushed": "2026-09-14"
-      },
-      {
-        "name": "Ashmi",
-        "desc": "",
-        "lang": "JavaScript",
-        "stars": 0,
-        "url": "https://github.com/4ryanwalia/Ashmi",
-        "pushed": "2026-04-23"
       },
       {
         "name": "Phishing-detection",
@@ -55,6 +47,14 @@
         "stars": 0,
         "url": "https://github.com/4ryanwalia/Coffin-We-Bury-Your-Text-Deep",
         "pushed": "2025-11-22"
+      },
+      {
+        "name": "Coffin",
+        "desc": "",
+        "lang": "Python",
+        "stars": 0,
+        "url": "https://github.com/4ryanwalia/Coffin",
+        "pushed": "2025-09-14"
       }
     ]
   },
@@ -62,76 +62,76 @@
     "channel": "https://www.youtube.com/@4ryanwalia",
     "videos": [
       {
-        "id": "djQV5VTNqII",
-        "title": "MyPentest complete tutorial",
-        "published": "2026-11-03",
-        "short": false
-      },
-      {
-        "id": "Elqf-OSSrSw",
-        "title": "MyRecon",
-        "published": "2026-10-29",
-        "short": false
-      },
-      {
-        "id": "Q4S0Y2LtcUA",
-        "title": "PhishLens",
-        "published": "2026-10-29",
-        "short": false
-      },
-      {
-        "id": "oEqp80naqvY",
-        "title": "EndpointRadar",
-        "published": "2026-10-29",
-        "short": false
-      },
-      {
-        "id": "9Ngqz-osNRk",
-        "title": "MyRecon",
-        "published": "2026-10-26",
+        "id": "tiSgFY8DtJM",
+        "title": "\"free free or 'free trial' free?\"",
+        "published": "2026-11-28",
         "short": true
       },
       {
-        "id": "2P1NuAOupEw",
-        "title": "My recon ad",
-        "published": "2026-10-17",
-        "short": false
-      },
-      {
-        "id": "D2s9L-sigI4",
-        "title": "MyRecon social accounts",
-        "published": "2026-10-17",
-        "short": false
-      },
-      {
-        "id": "ej5kj_GK9oc",
-        "title": "Myrecon",
-        "published": "2026-10-17",
-        "short": false
-      },
-      {
-        "id": "27VqlTFwEYI",
-        "title": "Myrecon",
-        "published": "2026-10-17",
-        "short": false
-      },
-      {
-        "id": "M_dfTzmHUM8",
-        "title": "WakeMe",
-        "published": "2026-10-14",
-        "short": false
-      },
-      {
-        "id": "JysZLBTrdc4",
-        "title": "MyRecon",
-        "published": "2026-10-13",
-        "short": false
-      },
-      {
-        "id": "TQ-WDEGRC8o",
-        "title": "WakeMe App",
-        "published": "2026-10-12",
+        "id": "AzqC-6Oenlo",
+        "title": "You forgot them. The internet didn't.",
+        "published": "2026-11-28",
         "short": true
+      },
+      {
+        "id": "Wryb8OSi8QI",
+        "title": "Everyone's selling you something. We're not.",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "Lu2S9ayP6LA",
+        "title": "\"Results found. Pay to unlock.\" Not here.",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "DXxN4QX6pck",
+        "title": "One username. 3,000+ sites. Free.",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "Z3PPO6w-VWQ",
+        "title": "The Case of the Forgotten Accounts",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "hIRMN6Y6fAU",
+        "title": "\"It said FREE!\"",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "8CaqjlXQTBE",
+        "title": "Mumma got a \"your account was hacked\" email",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "aTeZXWX_FiM",
+        "title": "New year, new me: delete my cringe old accounts",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "HsgU2yyoMvQ",
+        "title": "No actors. No mockups. A real username scan.",
+        "published": "2026-11-28",
+        "short": true
+      },
+      {
+        "id": "OkDYDIxeaR0",
+        "title": "Your old accounts never logged out | MyRecon",
+        "published": "2026-11-19",
+        "short": false
+      },
+      {
+        "id": "qlfGikGaKq0",
+        "title": "MyRecon | Find your old accounts. Run a free scan today.",
+        "published": "2026-11-19",
+        "short": false
       }
     ]
   }
