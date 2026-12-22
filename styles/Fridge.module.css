@@ -1,0 +1,24 @@
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 3px solid var(--edge); }
+.top p { font-size: 15px; font-weight: 600; }
+.top b { font-size: 54px; line-height: 1; margin-right: 4px; color: var(--accent); }
+.top div { display: flex; gap: 8px; }
+.step { display: grid; place-items: center; width: 50px; height: 50px; background: var(--ink); color: var(--bone); }
+.step:hover { background: var(--accent); }
+.photo { padding: 18px 0 20px; min-height: 104px; }
+.photo h3 { font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.photo h3 + p { margin-top: 6px; font-size: 16px; color: var(--text-dim); }
+.intro { font-size: 17px; line-height: 1.5; }
+.flatPhoto img { width: 100%; max-height: 300px; object-fit: contain; margin-bottom: 14px; }
+.acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.acts button { min-height: 48px; justify-content: center; padding-inline: 10px; }
+.all { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.hint { font-size: 14px; line-height: 1.45; color: var(--text-dim); margin-top: 6px; }
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .top { padding-bottom: 12px; }
+  .top b { font-size: 42px; }
+  .photo { padding: 12px 0 14px; min-height: 78px; }
+  .photo h3 { font-size: 20px; }
+  .all { margin-top: 6px; }
+  .hint { display: none; }
+}

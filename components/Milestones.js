@@ -43,12 +43,12 @@ export default function Milestones() {
   const { enabled } = useMotionSettings();
   return (
     <section className="milestones" ref={ref} aria-label="Portfolio numbers">
-      <div className="wrap">
+      <div className="slab tone-bone">
         {milestones.map(([value, title, url, suffix]) => (
           <a href={url} key={title} aria-label={`${value.toLocaleString('en-US')}${suffix || ''} ${title}`}
             {...(url.startsWith('https') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
             <strong className="display"><Count value={value} play={seen && enabled} />{suffix && <b>{suffix}</b>}</strong>
-            <span className="mono">{title}</span>
+            <span>{title}</span>
           </a>
         ))}
       </div>

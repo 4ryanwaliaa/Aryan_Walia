@@ -14,7 +14,7 @@ const HOME = ['top', 'work', 'apps', 'skills', 'journey', 'videos', 'journal', '
 const ABOUT = ['about', 'photos', 'music', 'path', 'skills', 'videos', 'code'];
 const RESUME = ['resume'];
 const navigation = [
-  ['top', 'Home', '/'],
+  ['top', 'The flat', '/'],
   ['work', 'Work', '/'],
   ['apps', 'Apps', '/'],
   ['skills', 'Skills', '/'],
@@ -23,15 +23,18 @@ const navigation = [
   ['photos', 'Gallery', '/about'],
 ];
 
-function Wordmark() {
+/* On the home page the way back into the 3D flat is a view change, not a new page. */
+const enter = (onFlat) => (onFlat ? (e) => { e.preventDefault(); onFlat(); } : undefined);
+
+function Wordmark({ onFlat }) {
   return (
-    <Link className="wordmark" href="/" aria-label="Aryan Walia, home">
+    <Link className="wordmark" href="/" aria-label="Aryan Walia, home" onClick={enter(onFlat)}>
       <Image src={logo} alt="" width={63} height={30} priority />
     </Link>
   );
 }
 
-function Navigation({ onCommand, onLens, lens }) {
+function Navigation({ onCommand, onLens, lens, onFlat }) {
   const { pathname } = useRouter();
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
@@ -67,16 +70,17 @@ function Navigation({ onCommand, onLens, lens }) {
   const items = navigation.map(([id, label, route]) => {
     const current = currentId === id;
     const props = { className: 'nav-item', 'aria-current': current ? 'location' : undefined, onClick: () => setOpen(false) };
+    if (id === 'top') return <Link key={id} href="/" {...props} aria-current={undefined} onClick={onFlat ? enter(onFlat) : props.onClick}>{label}</Link>;
     return route === pathname || (pathname === '/about' && id === 'skills')
       ? <a key={id} href={`#${id}`} {...props}>{label}</a>
       : <Link key={id} href={id === 'top' || id === 'about' ? route : `${route}#${id}`} {...props}>{label}</Link>;
   });
 
   return (
-    <header className={`navbar ${solid || open || pathname !== '/' ? 'is-solid' : ''}`}
+    <header className={`navbar tone-ink ${solid || open || pathname !== '/' ? 'is-solid' : ''}`}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <div className="wrap nav-row">
-        <div onClick={() => setOpen(false)}><Wordmark /></div>
+        <div onClick={() => setOpen(false)}><Wordmark onFlat={onFlat} /></div>
         <nav className="nav-wide" aria-label="Main">{items}</nav>
         <div className="nav-actions">
           <MusicButton />
@@ -117,18 +121,19 @@ export function SocialLinks() {
   );
 }
 
-function Footer() {
+function Footer({ onFlat }) {
   return (
-    <footer className="wrap site-footer" data-xray="footer">
+    <footer className="site-footer tone-ink" data-xray="footer">
+      <div className="wrap">
       <div className="footer-top">
-        <Wordmark />
+        <Wordmark onFlat={onFlat} />
         <div className="footer-links">
           <Link href="/about">About me</Link>
           <Link href="/about#photos">Photos</Link>
           <Link href="/resume">Resume</Link>
           <a href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">Google Play</a>
           <a href={profile.bugsnaps} target="_blank" rel="noopener noreferrer">BugSnaps</a>
-          <a href={profile.myosint} target="_blank" rel="noopener noreferrer">MyOSINT</a>
+          <a href={profile.myosint} target="_blank" rel="noopener">MyOSINT username search</a>
         </div>
         <button className="icon-button" onClick={() => window.scrollTo({ top: 0 })} aria-label="Back to top"><Icon name="up" /></button>
       </div>
@@ -136,11 +141,12 @@ function Footer() {
         <span>© {new Date().getFullYear()} Aryan Walia</span>
         <p>This is a personal site. The projects and views here are my own and are not affiliated with or endorsed by my employer.</p>
       </div>
+      </div>
     </footer>
   );
 }
 
-export default function SiteFrame({ children }) {
+export default function SiteFrame({ children, onFlat, asleep }) {
   const [commands, setCommands] = useState(false);
   const [lens, setLens] = useState(false);
   const toggleLens = useCallback(() => setLens((value) => !value), []);
@@ -148,11 +154,12 @@ export default function SiteFrame({ children }) {
     <>
       <a href="#main" className="skip">Skip to content</a>
       <ScrollProgress />
-      <Xray open={lens} setOpen={setLens} />
-      <CommandPalette open={commands} setOpen={setCommands} onXray={toggleLens} />
-      <Navigation onCommand={() => setCommands(true)} onLens={toggleLens} lens={lens} />
+      {/* Keyboard shortcuts stay off while the flat covers the page. */}
+      {!asleep && <Xray open={lens} setOpen={setLens} />}
+      {!asleep && <CommandPalette open={commands} setOpen={setCommands} onXray={toggleLens} />}
+      <Navigation onCommand={() => setCommands(true)} onLens={toggleLens} lens={lens} onFlat={onFlat} />
       <main id="main">{children}</main>
-      <Footer />
+      <Footer onFlat={onFlat} />
     </>
   );
 }

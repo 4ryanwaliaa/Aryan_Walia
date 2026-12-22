@@ -16,10 +16,8 @@ button.trigger { display: inline-flex; align-items: center; justify-content: cen
   bottom: max(14px, env(safe-area-inset-bottom));
   right: 16px;
   width: min(248px, calc(100vw - 24px));
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
+  border: 3px solid var(--edge);
   background: #121315;
-  box-shadow: 0 12px 52px #000a;
   overflow: hidden;
   z-index: 48;
   font-size: 12px;

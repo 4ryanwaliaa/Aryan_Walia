@@ -7,6 +7,7 @@ import { profile, now } from './portfolioData';
 import Icon from './Icons';
 import { SocialLinks } from './SiteFrame';
 import skyline from '../public/rooftop.webp';
+import figure from '../public/rooftop-figure.webp';
 
 function LocalTime() {
   const [time, setTime] = useState('');
@@ -22,7 +23,7 @@ function LocalTime() {
 
   return (
     <div className="location mono">
-      <Icon name="location" size={16} /> Delhi NCR, IN
+      <Icon name="location" size={16} /> Hyderabad, IN
       <span className="clock">{time} IST</span>
     </div>
   );
@@ -71,27 +72,29 @@ function TypeLine() {
   );
 }
 
+/* The name is printed between two layers of the same artwork: the city and red sun behind it,
+   the seated figure in front. Both layers and the lettering are sized from one unit (--u in
+   globals.css), so his head crosses the same letter at every width. */
 export default function Hero() {
   return (
-    <section id="top" className="hero" data-xray="identity">
-      <div className="scene" aria-hidden="true">
+    <section id="top" className="hero tone-ink" data-xray="identity">
+      <div className="scene scene-back" aria-hidden="true">
         <Image src={skyline} alt="" priority fetchPriority="high" />
         <CityMotion />
       </div>
-      <div className="wrap hero-layout">
-        <div className="hero-copy">
-          <p className="hero-role mono"><span aria-hidden="true" />{profile.title}</p>
-          <h1 className="display">{profile.name}<span>.</span></h1>
-          <TypeLine />
-          <p className="current">{now.role} at <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">{now.org}</a>. Founder of <a href={profile.bugsnaps} target="_blank" rel="noopener noreferrer">BugSnaps</a>.</p>
-          <div className="hero-actions">
-            <a href="#work" className="btn btn-primary">View work <Icon name="down" size={17} /></a>
-            <a href="./Aryan_Walia.pdf" download="Aryan_Walia_Resume.pdf" className="btn btn-ghost">Resume <Icon name="download" size={18} /></a>
-          </div>
+      <h1 className="display hero-name">{profile.name}<span>.</span></h1>
+      <div className="scene scene-front" aria-hidden="true">
+        <Image src={figure} alt="" priority />
+      </div>
+      <div className="hero-copy">
+        <TypeLine />
+        <p className="current">{now.role} at <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">{now.org}</a>, building <a href={profile.bugsnaps} target="_blank" rel="noopener noreferrer">BugSnaps</a>.</p>
+        <div className="hero-actions">
+          <a href="#work" className="btn btn-primary">View work <Icon name="down" size={17} /></a>
+          <a href="./Aryan_Walia.pdf" download="Aryan_Walia_Resume.pdf" className="btn btn-ghost">Resume <Icon name="download" size={18} /></a>
         </div>
         <div className="hero-floor">
           <SocialLinks />
-          <a href="#work" className="scroll-cue mono"><Icon name="mouse" size={18} /> Scroll to explore</a>
           <LocalTime />
         </div>
       </div>

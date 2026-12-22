@@ -1,0 +1,19 @@
+.bubble { position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; width: max-content; max-width: min(340px, calc(100vw - 24px)); padding-bottom: 22px; will-change: transform; }
+.bubble p { background: var(--bone); color: var(--ink); border: 3px solid var(--ink); padding: 12px 18px 13px; font-size: 18px; line-height: 1.35; font-weight: 600; text-align: center; text-wrap: balance; animation: pop .26s cubic-bezier(.2, 1.5, .4, 1) both; transform-origin: 50% 100%; }
+/* The tail points at his head, wherever the bubble had to go to stay on screen. */
+.bubble::before, .bubble::after { content: ""; position: absolute; left: clamp(26px, calc(50% + var(--tail, 0px)), calc(100% - 26px)); }
+.bubble::before { bottom: 0; border: 14px solid transparent; border-top: 23px solid var(--ink); border-bottom: 0; margin-left: -14px; }
+.bubble::after { bottom: 8px; border: 9px solid transparent; border-top: 17px solid var(--bone); border-bottom: 0; margin-left: -9px; z-index: 1; }
+
+.replies { position: absolute; z-index: 6; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(820px, calc(100vw - 28px)); pointer-events: none; }
+.replies button { pointer-events: auto; min-height: 48px; padding: 0 18px; background: var(--ink); color: var(--bone); border: 3px solid var(--bone); font-size: 16px; font-weight: 600; transition: background-color .15s, color .15s; animation: up .3s .25s cubic-bezier(.2, .8, .25, 1) both; }
+.replies button:hover, .replies button:focus-visible { background: var(--bone); color: var(--ink); }
+.replies button:active { transform: translateY(2px); }
+@keyframes pop { from { transform: scale(.5); opacity: 0; } }
+@keyframes up { from { transform: translateY(16px); opacity: 0; } }
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .bubble p { font-size: 16px; padding: 10px 14px 11px; }
+  .replies { bottom: 84px; gap: 7px; }
+  .replies button { min-height: 46px; padding: 0 14px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .bubble p, .replies button { animation: none; } }

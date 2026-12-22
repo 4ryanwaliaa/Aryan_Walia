@@ -1,9 +1,9 @@
-export default function SectionHead({ title, children }) {
+/* `align="end"` sets the title on the right and the action on the left. */
+export default function SectionHead({ title, align = 'start', children }) {
   return (
-    <header className="section-head">
-      <h2 className="display"><span className="slashes" aria-hidden="true" />{title}</h2>
-      <span className="head-rule" aria-hidden="true" />
-      {children}
+    <header className="section-head" data-align={align}>
+      <h2 className="display">{title}</h2>
+      {children && <div className="section-action">{children}</div>}
     </header>
   );
 }

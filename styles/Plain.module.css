@@ -1,0 +1,11 @@
+.plain { min-height: 100svh; padding: 40px max(20px, calc(50vw - 370px)) 72px; background: var(--bg); font-size: 17px; line-height: 1.6; }
+.note { margin-bottom: 28px; padding: 14px 18px; background: var(--edge); color: var(--bg); font-weight: 600; }
+.plain h1 { font-size: clamp(56px, 13vw, 118px); line-height: .95; }
+.plain h2 { margin: 52px 0 18px; font-size: 40px; line-height: 1; color: var(--accent); }
+.plain h3 { font-size: 19px; font-weight: 700; }
+.plain li { padding: 16px 0; border-top: 2px solid var(--line); }
+.lead { margin: 16px 0 10px; font-size: 21px; font-weight: 700; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
+.links a { padding: 6px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.links a:hover { color: var(--accent); }
+.legal { margin-top: 44px; font-size: 15px; color: var(--text-dim); }

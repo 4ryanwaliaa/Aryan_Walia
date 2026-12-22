@@ -1,0 +1,14 @@
+.score { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 3px solid var(--edge); }
+.score p { font-size: 15px; font-weight: 600; }
+.score b { font-size: 54px; line-height: 1; margin-right: 4px; color: var(--accent); }
+.score div { display: flex; gap: 8px; }
+.rounds > li { display: grid; grid-template-columns: 62px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.rounds > li > i { font-style: normal; font-size: 74px; line-height: .86; }
+.rounds h3 { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.org { font-weight: 600; margin-top: 3px; }
+.when { font-size: 13px; color: var(--text-dim); margin-top: 5px; }
+.rounds ul { margin-top: 12px; display: grid; gap: 8px; font-size: 15px; line-height: 1.5; color: var(--text-dim); }
+.school { padding: 16px 0; display: grid; gap: 10px; font-size: 15px; }
+.school h3 { font-weight: 700; font-size: 18px; }
+.skip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.hint { font-size: 14px; color: var(--text-dim); margin-top: 4px; }

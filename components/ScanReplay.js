@@ -47,7 +47,7 @@ export default function ScanReplay() {
   const count = (t) => (visible > CONSOLE.findIndex((l) => l.t === t) ? 1 : 0);
 
   return (
-    <div ref={ref} className="bg-[var(--bg)] mb-6 rounded-md border border-[var(--line)] overflow-hidden" data-xray="mypentest replay">
+    <div ref={ref} className="bg-[var(--bg)] mb-6 border border-[var(--line)] overflow-hidden" data-xray="mypentest replay">
       <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--line)] mono text-[10px] tracking-[0.14em] uppercase">
         <span className="text-[var(--text-faint)]">mypentest · practice-lab.test</span>
         <span className="text-[var(--accent)] flex items-center gap-2">

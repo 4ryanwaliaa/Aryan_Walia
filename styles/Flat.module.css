@@ -1,0 +1,72 @@
+.flat { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #b3251b; color: var(--bone); user-select: none; -webkit-user-select: none; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity .5s; }
+.flat[data-ready] .canvas { opacity: 1; }
+.wait { position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); background: var(--bone); color: var(--ink); border: 3px solid var(--ink); padding: 10px 16px; font-weight: 600; font-size: 15px; white-space: nowrap; }
+
+/* Top line: who this is, and the ways out. */
+.top { position: absolute; inset: 0 0 auto; z-index: 4; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 18px 22px; pointer-events: none; background: none; }
+.top > * { pointer-events: auto; }
+.who { background: var(--ink); padding: 10px 16px 12px; max-width: 420px; transition: opacity .25s; }
+.name { font-weight: 700; font-size: 17px; }
+.who p + p { font-size: 14px; line-height: 1.4; color: var(--text-dim); margin-top: 2px; }
+.top nav { display: flex; align-items: stretch; background: var(--ink); }
+.top nav > * { min-height: 46px; }
+.tool { display: inline-flex; align-items: center; gap: 9px; padding: 0 15px; font-size: 14px; font-weight: 600; color: var(--text); transition: background-color .15s, color .15s; }
+.tool:hover { background: var(--bone); color: var(--ink); }
+.talk { background: var(--accent); color: var(--accent-ink); }
+.flat[data-focus] .who { opacity: 0; visibility: hidden; }
+
+/* Captions pinned to the objects. */
+.tags { position: absolute; inset: 0; pointer-events: none; z-index: 2; list-style: none; transition: opacity .2s; }
+.tag { position: absolute; left: 0; top: 0; pointer-events: auto; background: var(--bone); color: var(--ink); border: 2.5px solid var(--ink); padding: 6px 11px 7px; text-align: left; line-height: 1.15; white-space: nowrap; transition: background-color .15s; }
+.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2.5px; height: 14px; background: var(--ink); }
+.tag strong { display: block; font-size: 15px; font-weight: 700; }
+.tag span { display: block; font-size: 12.5px; font-weight: 500; }
+.tag:hover, .tag:focus-visible { background: var(--ink); color: var(--bone); z-index: 3; }
+.flat[data-focus] .tags, .flat[data-uv] .tags, .flat:not([data-ready]) .tags { opacity: 0; visibility: hidden; }
+
+.back { position: absolute; z-index: 6; left: 22px; top: 18px; display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 17px; background: var(--ink); color: var(--bone); font-weight: 600; font-size: 15px; }
+.back:hover { background: var(--bone); color: var(--ink); }
+
+.swipe { display: none; }
+
+/* The card. */
+.cardWrap { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.cardWrap > * { pointer-events: auto; }
+.card { position: absolute; top: 88px; bottom: 28px; width: min(420px, 38vw); display: flex; flex-direction: column; background: var(--bg); border: 3px solid var(--ink); user-select: text; -webkit-user-select: text; animation: in .38s cubic-bezier(.2, .8, .25, 1) .35s both; max-height: 760px; margin-block: auto; height: fit-content; }
+.card[data-side="right"] { right: 28px; }
+.card[data-side="left"] { left: 28px; }
+.cardHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 14px 12px 22px; border-bottom: 3px solid var(--ink); background: var(--accent); color: var(--bone); flex: none; }
+.cardHead h2 { font-size: 34px; line-height: 1.1; }
+.cardHead button { display: grid; place-items: center; width: 44px; height: 44px; background: var(--ink); color: var(--bone); flex: none; }
+.cardHead button:hover { background: var(--bone); color: var(--ink); }
+.cardBody { padding: 20px 22px 22px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+@keyframes in { from { opacity: 0; transform: translateY(26px); } }
+
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .top { padding: 0; flex-direction: column-reverse; gap: 0; background: var(--ink); }
+  .top nav { width: 100%; justify-content: flex-end; border-bottom: 1px solid var(--line); }
+  .top nav > * { min-height: 48px; }
+  .tool { padding: 0 12px; font-size: 13.5px; gap: 7px; }
+  .who { padding: 10px 16px 12px; max-width: none; }
+  .who p + p { font-size: 13.5px; }
+  .flat[data-focus] .who { display: none; }
+  .tag { padding: 5px 9px 6px; }
+  .tag strong { font-size: 14px; }
+  .tag span { font-size: 12px; }
+  .swipe { position: absolute; right: 14px; bottom: 22px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--ink); color: var(--bone); font-size: 14px; font-weight: 600; pointer-events: none; }
+  .back { left: 0; top: 0; min-height: 48px; padding: 0 14px; font-size: 14px; }
+  .flat[data-focus] .top nav > :not(:first-child) { display: none; }
+  .card, .card[data-side] { inset: auto 0 0; width: 100%; max-height: 50dvh; margin: 0; border-width: 3px 0 0; }
+  .cardHead { padding: 8px 10px 8px 18px; }
+  .cardHead h2 { font-size: 27px; }
+  .cardBody { padding: 16px 18px 24px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 4/5) { .card { top: 8px; bottom: 8px; } .who p + p { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } .canvas { transition: none; } }
+
+/* Scenes: skip them any time. The desk lamp also has a real button, for keyboards and screen readers. */
+.skip { position: absolute; z-index: 6; right: 22px; bottom: 22px; display: inline-flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 18px; background: var(--ink); color: var(--bone); font-weight: 600; font-size: 15px; }
+.skip:hover { background: var(--bone); color: var(--ink); }
+.lamp { position: absolute; z-index: 5; left: 22px; bottom: 84px; min-height: 46px; padding: 0 16px; background: var(--bone); color: var(--ink); border: 3px solid var(--ink); font-weight: 600; font-size: 15px; }
+.lamp:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }

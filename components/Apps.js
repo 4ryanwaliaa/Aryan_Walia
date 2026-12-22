@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { apps, profile } from './portfolioData';
 import Icon from './Icons';
 import SectionHead from './SectionHead';
-import { PlayGlyph } from './ProjectModal';
+import Sheet from './Sheet';
 import { ArrowIcon, LOGOS, PlayIcon, StarIcon, byId, videoUrl } from './shared';
 import styles from '../styles/Apps.module.css';
 
@@ -17,11 +17,12 @@ import wakeme2 from '../public/apps/wakeme-2.jpg';
 import wakeme3 from '../public/apps/wakeme-3.jpg';
 import wakeme4 from '../public/apps/wakeme-4.jpg';
 
-/* The showcase frames just the app screens within the original Google Play artwork.
-   The viewer always presents the entire poster. Crops are [x, y, width, height] in pixels. */
+/* The page frames just the app screens within the original Google Play artwork.
+   The viewer always presents the entire poster. Crops are [x, y, width, height] in pixels,
+   and `skew` straightens a phone that was drawn at an angle. */
 const POSTERS = {
   myrecon: [
-    { src: myrecon1, alt: 'Username search in dark mode and email search in light mode', crop: [35, 270, 240, 620] },
+    { src: myrecon1, alt: 'Username search in dark mode and email search in light mode', crop: [31, 269, 252, 634], skew: -2.2 },
     { src: myrecon2, alt: 'Email breach details', crop: [87, 208, 367, 718] },
     { src: myrecon3, alt: 'QR code link analysis' },
     { src: myrecon4, alt: 'Device security checks' },
@@ -30,23 +31,24 @@ const POSTERS = {
     { src: wakeme1, alt: 'Home screen with a morning alarm and quick naps', crop: [113, 256, 314, 659] },
     { src: wakeme2, alt: 'Math mission to dismiss the alarm' },
     { src: wakeme3, alt: 'Wake Check confirmation' },
-    { src: wakeme4, alt: 'Dream journal', crop: [87, 269, 365, 691] },
+    { src: wakeme4, alt: 'Dream journal' },
   ],
 };
 
 function Phone({ poster }) {
-  const { src, crop: [x, y, w, h] } = poster;
+  const { src, crop: [x, y, w, h], skew } = poster;
   return (
     <span className={styles.phone} style={{ aspectRatio: `${w}/${h}` }}>
       <Image
         src={src}
         alt=""
-        sizes="340px"
+        sizes={`${Math.round((380 * src.width) / w)}px`}
         style={{
           width: `${(src.width / w) * 100}%`,
           height: `${(src.height / h) * 100}%`,
           left: `${(-x / w) * 100}%`,
           top: `${(-y / h) * 100}%`,
+          transform: skew && `skewY(${skew}deg)`,
         }}
       />
     </span>
@@ -72,6 +74,23 @@ const LEVELS = {
   },
 };
 
+/* Bells, hammer and feet of the alarm clock around the mission. */
+function AlarmBells() {
+  return (
+    <>
+      <svg className={styles.bells} viewBox="0 0 400 92" aria-hidden="true">
+        <path d="M193 26h14v66h-14zM166 8h68v24h-68z" />
+        <path d="M104 60 118 92M296 60 282 92" stroke="var(--ink)" strokeWidth="14" />
+        <path d="M-72 0a72 64 0 0 1 144 0z" transform="translate(98 70) rotate(-22)" />
+        <path d="M-72 0a72 64 0 0 1 144 0z" transform="translate(302 70) rotate(22)" />
+      </svg>
+      <svg className={styles.feet} viewBox="0 0 400 30" aria-hidden="true">
+        <path d="M48 0h48L56 30H26zM304 0h48l22 30h-30z" />
+      </svg>
+    </>
+  );
+}
+
 function MathMission() {
   const mission = useRef(null);
   const [level, setLevel] = useState('Easy');
@@ -80,14 +99,14 @@ function MathMission() {
   const [state, setState] = useState('ringing'); // ringing | wrong | awake
   const [solved, setSolved] = useState(0);
 
-  useEffect(() => {
-    mission.current?.focus();
-  }, [solved, problem]);
+  /* Keys disappear when the state flips. Focus only ever moves in reply to the visitor. */
+  const holdFocus = () => mission.current?.focus({ preventScroll: true });
 
   const next = (lvl = level) => {
     setProblem(LEVELS[lvl]());
     setInput('');
     setState('ringing');
+    holdFocus();
   };
 
   const press = (key) => {
@@ -102,6 +121,7 @@ function MathMission() {
       if (Number(input) === problem.answer) {
         setState('awake');
         setSolved((n) => n + 1);
+        holdFocus();
       } else {
         setState('wrong');
         setInput('');
@@ -125,33 +145,33 @@ function MathMission() {
     }
   };
 
+  const awake = state === 'awake';
   return (
-    <div ref={mission} className={styles.mission} role="group" aria-label="Wake Me math mission" tabIndex={0} onKeyDown={onKeyDown}>
-      <p className="mono">7:00 AM</p>
-      {state === 'awake' ? (
-        <div role="status">
-          <h3 className="display">Good morning.</h3>
-          <p>Alarm dismissed. You solved {solved} {solved === 1 ? 'mission' : 'missions'}.</p>
-          <button type="button" className="btn btn-primary" onClick={() => next()}>Ring it again</button>
-        </div>
-      ) : (
-        <>
-          <h3 className="display">Math mission</h3>
+    <div
+      ref={mission}
+      className={`${styles.mission} ${awake ? 'tone-red' : 'tone-ink'}`}
+      role="group"
+      aria-label="Wake Me math mission"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      data-state={state}
+    >
+      <AlarmBells />
+      <div className={styles.face}>
+        <p className={`display ${styles.time}`}>7:00 AM</p>
+        {/* The puzzle keeps its space while it is hidden, so solving it never moves the page. */}
+        <div className={styles.puzzle}>
+          <h4>Math mission</h4>
           <p>Solve the problem to stop the alarm.</p>
           <div className={styles.difficulty} role="group" aria-label="Difficulty">
             {Object.keys(LEVELS).map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={l === level}
-                onClick={() => { setLevel(l); next(l); }}
-              >
+              <button key={l} type="button" aria-pressed={l === level} onClick={() => { setLevel(l); next(l); }}>
                 {l}
               </button>
             ))}
           </div>
-          <p className={styles.problem} aria-live="polite">{problem.q} = ?</p>
-          <output aria-live="polite" aria-label="Answer" data-error={state === 'wrong'}>
+          <p className={`display ${styles.problem}`} aria-live="polite">{problem.q} = ?</p>
+          <output aria-live="polite" aria-label="Answer" data-empty={!input}>
             {state === 'wrong' ? 'Not quite. Try again' : input || 'Your answer'}
           </output>
           <div className={styles.keys}>
@@ -166,13 +186,22 @@ function MathMission() {
               </button>
             ))}
           </div>
-        </>
-      )}
+        </div>
+        <div className={styles.solved} role="status">
+          {awake && (
+            <>
+              <h4 className="display">Good morning.</h4>
+              <p>Alarm dismissed. You solved {solved} {solved === 1 ? 'mission' : 'missions'}.</p>
+              <button type="button" className="btn btn-primary" onClick={() => next()}>Ring it again</button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
 
-function MediaDialog({ app, demo, onClose }) {
+function MediaDialog({ app, onClose }) {
   const dialog = useRef(null);
   const start = useRef(null);
   const [index, setIndex] = useState(0);
@@ -185,155 +214,200 @@ function MediaDialog({ app, demo, onClose }) {
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     el.showModal();
-    if (demo) el.querySelector('[role="group"]')?.focus();
     return () => {
       el.close();
       document.body.style.overflow = prev;
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [demo]);
+  }, []);
 
   return (
     <dialog
       ref={dialog}
-      className={styles.dialog}
-      aria-label={`${app.name} ${demo ? 'interactive demo' : 'screenshots'}`}
+      className={`tone-ink ${styles.dialog}`}
+      aria-label={`${app.name} screenshots`}
       onCancel={onClose}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (demo) return;
         if (e.key === 'ArrowLeft') move(-1);
         if (e.key === 'ArrowRight') move(1);
       }}
     >
       <div className={styles.viewerBar}>
         <span className="mono">{app.name}</span>
-        {!demo && (
-          <>
-            <button type="button" onClick={() => move(-1)} aria-label="Previous screenshot"><Icon name="back" /></button>
-            <span className="mono" aria-live="polite">{index + 1} / {frames.length}</span>
-            <button type="button" onClick={() => move(1)} aria-label="Next screenshot"><Icon name="next" /></button>
-          </>
-        )}
+        <button type="button" onClick={() => move(-1)} aria-label="Previous screenshot"><Icon name="back" /></button>
+        <span className="mono" aria-live="polite">{index + 1} / {frames.length}</span>
+        <button type="button" onClick={() => move(1)} aria-label="Next screenshot"><Icon name="next" /></button>
         <button type="button" onClick={onClose} aria-label="Close viewer"><Icon name="close" /></button>
       </div>
-      {demo ? <MathMission /> : (
-        <Image
-          key={index}
-          src={frames[index].src}
-          alt={frames[index].alt}
-          loading="eager"
-          className={styles.poster}
-          onTouchStart={(e) => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
-          onTouchEnd={(e) => {
-            if (!start.current) return;
-            const touch = e.changedTouches[0];
-            const dx = touch.clientX - start.current.clientX;
-            const dy = touch.clientY - start.current.clientY;
-            if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(dx < 0 ? 1 : -1);
-            start.current = null;
-          }}
-        />
-      )}
+      <Image
+        key={index}
+        src={frames[index].src}
+        alt={frames[index].alt}
+        loading="eager"
+        className={styles.poster}
+        onTouchStart={(e) => { start.current = e.touches.length === 1 ? e.touches[0] : null; }}
+        onTouchEnd={(e) => {
+          if (!start.current) return;
+          const touch = e.changedTouches[0];
+          const dx = touch.clientX - start.current.clientX;
+          const dy = touch.clientY - start.current.clientY;
+          if (Math.abs(dx) > Math.max(45, Math.abs(dy))) move(dx < 0 ? 1 : -1);
+          start.current = null;
+        }}
+      />
     </dialog>
   );
 }
 
-function AppCard({ app, open }) {
-  const { video } = byId(app.id);
-  const frames = POSTERS[app.id];
-  const isAlarm = app.id === 'wakeme';
+/* The inked page behind a spread. Everything else sits above it, free to break its edges. */
+function Page({ tone, slant }) {
   return (
-    <article className={styles.panel} aria-labelledby={`app-${app.id}`} data-xray={app.name}>
-      <button
-        type="button"
-        className={styles.gallery}
-        data-app={app.id}
-        onClick={() => open('gallery')}
-        aria-haspopup="dialog"
-        aria-label={`View ${app.name} screenshots (${frames.length})`}
-      >
-        <span className={styles.pair} aria-hidden="true">
-          {frames.filter((poster) => poster.crop).map((poster) => (
-            <Phone key={poster.src.src} poster={poster} />
-          ))}
-        </span>
-        <span className={styles.badge}>
-          <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-            <path d="M2 8V2h6m4 0h6v6m0 4v6h-6m-4 0H2v-6" />
-          </svg>
-          Screenshots ({frames.length})
-        </span>
-      </button>
-      <div className={styles.info}>
-        <div className={styles.identity}>
-          <Image src={isAlarm ? LOGOS.wakeme : LOGOS.myreconAndroid} width={56} height={56} alt="" />
-          <div>
-            <h3 id={`app-${app.id}`} className="display">{app.name}</h3>
-            <p>{app.storeName.replace(`${app.name}: `, '')}</p>
-          </div>
-        </div>
-        <p>{app.pitch}</p>
-        <dl className={styles.metrics} aria-label="Google Play India">
-          <div>
-            <dt>{app.reviews} reviews</dt>
-            <dd title="Rating on Google Play India">{app.rating} <StarIcon /></dd>
-          </div>
-          <div><dt>Downloads</dt><dd>{app.downloads.toLocaleString('en-US')}+</dd></div>
-          <div><dt>Updated</dt><dd>{app.updated}</dd></div>
+    <div className={`tone-${tone} ${styles.page}`} aria-hidden="true">
+      <div className="panel ink-in" style={slant}>
+        <span className="panel-ink" />
+        <span className="panel-art"><span className="halftone" /></span>
+      </div>
+    </div>
+  );
+}
+
+function Gallery({ app, onOpen }) {
+  const frames = POSTERS[app.id];
+  return (
+    <button
+      type="button"
+      className={styles.gallery}
+      onClick={() => onOpen(app)}
+      aria-haspopup="dialog"
+      aria-label={`View ${app.name} screenshots (${frames.length})`}
+    >
+      {frames.filter((poster) => poster.crop).map((poster) => <Phone key={poster.src.src} poster={poster} />)}
+      <span className={styles.label}>Screenshots ({frames.length})</span>
+    </button>
+  );
+}
+
+const Rating = ({ app }) => (
+  <div>
+    <dt>{app.reviews} reviews</dt>
+    <dd title="Rating on Google Play India">{app.rating}<StarIcon /></dd>
+  </div>
+);
+
+const Downloads = ({ app }) => (
+  <div><dt>Downloads</dt><dd>{app.downloads.toLocaleString('en-US')}+</dd></div>
+);
+
+const Updated = ({ app }) => (
+  <div data-small><dt>Updated</dt><dd>{app.updated}</dd></div>
+);
+
+function Store({ app, icon }) {
+  return (
+    <p className={styles.store}>
+      <Image src={icon} width={52} height={52} alt="" />
+      {app.storeName.replace(`${app.name}: `, '')}
+    </p>
+  );
+}
+
+function Actions({ app, children }) {
+  const { video } = byId(app.id);
+  return (
+    <div className={styles.actions}>
+      <a href={app.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" aria-label={`Get ${app.name} on Google Play`}>
+        <PlayIcon /> Google Play
+      </a>
+      {children}
+      {video && (
+        <a href={videoUrl(video.id)} target="_blank" rel="noopener noreferrer" className="text-link">
+          <Icon name="youtube" size={17} /> {video.label}
+        </a>
+      )}
+    </div>
+  );
+}
+
+function Features({ app }) {
+  return (
+    <div className={styles.features}>
+      <h4>Features</h4>
+      <ul>{app.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+      <a className="text-link" href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">
+        {profile.name} · {app.category} <ArrowIcon />
+      </a>
+    </div>
+  );
+}
+
+function MyRecon({ app, onOpen }) {
+  return (
+    <article className={styles.recon} aria-labelledby="app-myrecon" data-xray={app.name}>
+      <Page tone="ink" slant={{ '--c': '7%' }} />
+      <div className={`tone-ink ${styles.reconText}`}>
+        <Store app={app} icon={LOGOS.myreconAndroid} />
+        <h3 id="app-myrecon" className="display">{app.name}</h3>
+        <p className={styles.pitch}>{app.pitch}</p>
+        <Actions app={app}>
+          <a className="btn btn-ghost" href={profile.myosint} target="_blank" rel="noopener noreferrer">
+            MyOSINT web <ArrowIcon />
+          </a>
+        </Actions>
+        <dl className={styles.numbers} aria-label="Google Play India">
+          <Downloads app={app} /><Rating app={app} /><Updated app={app} />
         </dl>
-        <div className={styles.actions}>
-          <a href={app.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary" aria-label={`Get ${app.name} on Google Play`}>
-            <PlayIcon /> Google Play
-          </a>
-          {isAlarm ? (
-            <button type="button" className="btn btn-ghost" onClick={() => open('demo')} aria-haspopup="dialog">
-              <PlayGlyph /> Try demo
-            </button>
-          ) : (
-            <a className="btn btn-ghost" href={profile.myosint} target="_blank" rel="noopener noreferrer">
-              MyOSINT web <ArrowIcon />
-            </a>
-          )}
-          {video && (
-            <a href={videoUrl(video.id)} target="_blank" rel="noopener noreferrer" className={styles.link}>
-              <Icon name="youtube" size={17} /> {video.label}
-            </a>
-          )}
-        </div>
-        <details className={styles.extras}>
-          <summary>{app.review ? 'Features & review' : 'Features'}</summary>
-          <ul>{app.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-          {app.review && (
-            <figure>
-              <blockquote>&ldquo;{app.review.quote}&rdquo;</blockquote>
-              <figcaption>{app.review.by}</figcaption>
-            </figure>
-          )}
-          <a className={styles.link} href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">
-            {profile.name} · {app.category} <ArrowIcon />
-          </a>
-        </details>
+      </div>
+      <div className={`tone-ink ${styles.reconPhones}`}><Gallery app={app} onOpen={onOpen} /></div>
+      <figure className={styles.balloon}>
+        <svg viewBox="0 0 60 48" aria-hidden="true"><path d="M10 48 4 3l46 45" /></svg>
+        <blockquote>&ldquo;{app.review.quote}&rdquo;</blockquote>
+        <figcaption>{app.review.by}</figcaption>
+      </figure>
+      <Features app={app} />
+    </article>
+  );
+}
+
+function WakeMe({ app, onOpen }) {
+  const [first, second] = app.name.split(' ');
+  return (
+    <article className={`tone-bone ${styles.wake}`} aria-labelledby="app-wakeme" data-xray={app.name}>
+      <Page tone="bone" slant={{ '--a': '5%' }} />
+      <div className={styles.lockup}>
+        <h3 id="app-wakeme" className="display">{first} <span>{second}</span></h3>
+        <dl className={styles.numbers} aria-label="Google Play India rating"><Rating app={app} /></dl>
+      </div>
+      <div className={styles.alarm}>
+        <MathMission />
+        <Gallery app={app} onOpen={onOpen} />
+      </div>
+      <div className={styles.wakeText}>
+        <Store app={app} icon={LOGOS.wakeme} />
+        <p className={styles.pitch}>{app.pitch}</p>
+        <Actions app={app} />
+        <dl className={styles.numbers} aria-label="Google Play India"><Downloads app={app} /><Updated app={app} /></dl>
+        <Features app={app} />
       </div>
     </article>
   );
 }
 
 export default function Apps() {
-  const [viewer, setViewer] = useState(null);
+  const [viewing, setViewing] = useState(null);
+  const [myrecon, wakeme] = apps;
 
   return (
-    <section id="apps" className="site-section">
+    <Sheet id="apps" tone="red">
       <SectionHead title="Android apps">
         <a className="text-link" href={profile.playDeveloper} target="_blank" rel="noopener noreferrer">
           Google Play<span className="hidden sm:inline -ml-1">India</span> <Icon name="arrow" size={16} />
         </a>
       </SectionHead>
-      <div className={styles.showcase}>
-        {apps.map((app) => <AppCard key={app.id} app={app} open={(mode) => setViewer({ app, mode })} />)}
-      </div>
-      {viewer && <MediaDialog app={viewer.app} demo={viewer.mode === 'demo'} onClose={() => setViewer(null)} />}
-    </section>
+      <MyRecon app={myrecon} onOpen={setViewing} />
+      <WakeMe app={wakeme} onOpen={setViewing} />
+      {viewing && <MediaDialog app={viewing} onClose={() => setViewing(null)} />}
+    </Sheet>
   );
 }

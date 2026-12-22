@@ -1,0 +1,58 @@
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* What the pot makes so far. Stays in sight while the ingredients scroll under it. */
+.stove { position: sticky; top: -20px; z-index: 1; margin: -20px -22px 0; padding: 18px 22px 16px; background: var(--bg); border-bottom: 3px solid var(--edge); }
+.intro { font-size: 16px; line-height: 1.45; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.actions :global(.btn), .again :global(.btn), .tools :global(.btn) { min-height: 44px; padding: 8px 15px; border-width: 2px; }
+.actions :global(.btn-ghost), .again :global(.btn-ghost), .tools :global(.btn-ghost), .links :global(.btn-ghost) { border-color: var(--edge); background: transparent; }
+.matches { display: grid; gap: 10px; }
+.matches li { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; }
+.matches li > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; }
+.matches strong { font-weight: 700; }
+.matches span { white-space: nowrap; font-size: 14px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+.matches button { grid-column: 2; grid-row: 1 / span 2; min-height: 42px; padding: 0 12px; border: 2px solid var(--edge); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.matches button:hover { background: var(--edge); color: var(--bg); }
+.bar { display: flex; gap: 3px; margin-top: 5px; }
+.bar i { flex: 1; height: 9px; border: 2px solid var(--edge); }
+.bar i[data-on] { background: var(--accent); }
+
+.busy { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 14px; }
+.busy h3 { font-size: 22px; font-weight: 700; line-height: 1.2; }
+.busy p { grid-row: 2; font-size: 15px; margin-top: 3px; }
+.whistles { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 6px; }
+.whistles i { width: 20px; height: 34px; border: 3px solid var(--edge); }
+.whistles i[data-on] { background: var(--accent); }
+
+.label { font-size: 14px; font-weight: 700; margin: 18px 0 8px; }
+.pantry ul { display: flex; flex-wrap: wrap; gap: 7px; }
+.item { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 12px; border: 2px solid var(--edge); font-size: 15px; font-weight: 600; transition: transform .1s; }
+.item:hover { background: var(--surface-2); }
+.item:active { transform: translateY(2px); }
+.item[aria-pressed="true"] { background: var(--edge); color: var(--bg); }
+.item[aria-disabled] { cursor: default; }
+.item[aria-disabled]:not([aria-pressed="true"]) { opacity: .5; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+.note { font-size: 14px; line-height: 1.5; color: var(--text-dim); margin-top: 12px; }
+
+.dish { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+/* This logo is see-through and drawn for dark. */
+.ondark { background: var(--edge); border-radius: 16px; }
+.dish h3 { font-size: 25px; font-weight: 700; line-height: 1.1; }
+.dish h3:focus { outline: none; }
+.dish p { font-size: 15px; font-weight: 500; margin-top: 4px; }
+.blurb { font-size: 15px; line-height: 1.5; margin-top: 14px; color: var(--text-dim); }
+.recipe { display: flex; flex-wrap: wrap; gap: 6px; }
+.recipe li { padding: 4px 9px; background: var(--edge); color: var(--bg); font-size: 14px; font-weight: 600; }
+.links { display: grid; gap: 8px; margin-top: 18px; }
+.links :global(.btn) { min-height: 44px; padding: 8px 15px; border-width: 2px; justify-content: space-between; }
+.again { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 16px; border-top: 3px solid var(--edge); }
+
+/* On a phone only the closest project is shown, so the ingredients stay reachable. */
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .stove { top: -16px; margin: -16px -18px 0; padding: 12px 18px; }
+  .matches li + li { display: none; }
+  .actions { margin-top: 10px; }
+  .actions :global(.btn) { padding: 8px 12px; }
+  .label { margin-top: 14px; }
+}

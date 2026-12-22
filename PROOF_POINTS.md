@@ -11,13 +11,13 @@ Google Play India download thresholds, ratings, review counts and release dates 
 | MyRecon downloads | 5,000+ | [Google Play listing](https://play.google.com/store/apps/details?id=com.Myrecon.osint&hl=en&gl=IN) |
 | MyRecon rating | 4.5 from 105 reviews | Same listing |
 | MyRecon last updated | Dec 10, 2026 | Same listing |
-| Wake Me downloads | 100+ | [Google Play listing](https://play.google.com/store/apps/details?id=makeme.aryan.makeme&hl=en&gl=IN) |
+| Wake Me downloads | 500+ (Aryan's figure, Dec 22 2026: about 458 to 470 now, expected to pass 500 in 1 to 2 weeks; the listing may still show a lower step) | [Google Play listing](https://play.google.com/store/apps/details?id=makeme.aryan.makeme&hl=en&gl=IN) |
 | Wake Me rating | 4.3 from 8 reviews | Same listing |
 | Wake Me last updated | Dec 9, 2026 | Same listing |
 | Android apps on Google Play | 2 | [Developer page](https://play.google.com/store/apps/developer?id=Aryan+Walia) |
 | Security tools in the BugSnaps toolkit | 4 (MyPentest, MyOSINT, EndpointRadar, PhishLens) | [bugsnaps.in/products](https://bugsnaps.in/products) |
 | MyPentest checks per assessment | 56 (32 passive, 24 safe-active) | [bugsnaps.in](https://bugsnaps.in) homepage |
-| MyOSINT platform coverage | 500+ standard, 3,000+ extended | [myosintapp.com](https://www.myosintapp.com/) |
+| MyOSINT platform coverage | 560+ standard, 3,000+ extended | [myosintapp.com](https://www.myosintapp.com/) |
 | EndpointRadar free workspace | Up to 100 scan records | [bugsnaps.in/endpointradar](https://bugsnaps.in/endpointradar) |
 | PhishLens batch review | Up to 100 links | [bugsnaps.in/phishing-detector](https://bugsnaps.in/phishing-detector) |
 | Current role | Analyst at Deloitte, from November 2026 | LinkedIn profile |

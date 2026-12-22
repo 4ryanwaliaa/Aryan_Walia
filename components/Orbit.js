@@ -3,7 +3,15 @@ import styles from '../styles/Orbit.module.css';
 
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
-const R = 151;
+// Half the canvas height, in globe radii. Leaves room for the arcs above the limb.
+const REACH = 1.2;
+// Degrees between land dots.
+const DOT_STEP = 1.95;
+// Longest side of the backing store in pixels.
+const MAX_SIDE = 1500;
+const RED = '#ff3a2b';
+const INK = '#090a0c';
+const BONE = '#f1eadc';
 
 // Hand-drawn silhouettes on an unwrapped sphere. A slightly ragged dot edge
 // keeps the coastlines from looking like the outlines of the control polygons.
@@ -17,6 +25,16 @@ const SHAPES = [
   [45,-16,50,-13,48,-23,44,-25],[-8,50,-5,59,1,52],
   [130,32,144,45,141,36],[96,6,106,-4,115,-8,127,-9,109,-8],
   [109,6,119,5,118,-3,111,-4],[132,-3,144,-4,150,-10,138,-8],
+];
+
+const HUBS = [[76,28],[13,48],[-72,41],[-116,36],[-51,-17],[24,-26],[103,4],[138,35],[147,-32],[44,25],[104,59],[-148,63]];
+// What each skill group turns to: the longitude facing the reader and the routes between hubs.
+// The page crops the right side of the globe, so the routes sit left of that longitude.
+const GROUPS = [
+  { facing: 70, routes: [[1,0],[5,9],[9,1],[0,6]] },
+  { facing: 130, routes: [[0,7],[10,0],[7,6],[8,7]] },
+  { facing: 290, routes: [[11,2],[3,2],[2,4],[3,4]] },
+  { facing: 355, routes: [[2,1],[4,1],[2,4],[5,1]] },
 ];
 
 function vector(lon, lat, radius = 1) {
@@ -35,163 +53,122 @@ function makeGeometry(ctx) {
   }
   const dots = [];
   // Vary the step per row to keep a uniform surface density at the poles.
-  for (let lat = -83; lat < 85; lat += 1.56) {
-    const step = 1.56 / Math.cos(lat * DEG);
+  for (let lat = -83; lat < 85; lat += DOT_STEP) {
+    const step = DOT_STEP / Math.cos(lat * DEG);
     for (let lon = -180; lon < 180; lon += step) {
       const x = lon + Math.sin(lat * 0.53 + lon * 0.6) * 1.5;
       const y = lat + Math.sin(lon * 0.85 - lat * 0.6) * 1.4;
-      if (ctx.isPointInPath(land, x, y)) dots.push(vector(lon, lat));
+      if (ctx.isPointInPath(land, x, y)) dots.push(...vector(lon, lat));
     }
   }
   const mesh = [];
-  for (let lon = 0; lon < 180; lon += 15) {
-    mesh.push(sample(88, t => vector(lon, t * 360)));
-  }
-  for (let lat = -75; lat <= 75; lat += 15) {
-    mesh.push(sample(88, t => vector(t * 360, lat)));
-  }
+  for (let lon = 0; lon < 180; lon += 20) mesh.push(sample(48, t => vector(lon, t * 360)));
+  for (let lat = -60; lat <= 60; lat += 20) mesh.push(sample(48, t => vector(t * 360, lat)));
 
   // Interpolate directions along the great circle, then lift each path above
   // the globe. Keeping the paths in object space gives real limb occlusion.
-  const hubs = [[76,28],[13,48],[-72,41],[-116,36],[-51,-17],[24,-26],[103,4],[138,35],[147,-32],[44,25],[104,59]]
-    .map(([x,y]) => vector(x,y));
-  const arcs = [[0,1],[1,2],[2,3],[2,4],[4,5],[5,9],[9,1],[0,6],[6,8],[7,0],[8,7],[1,10],[10,7],[3,7]]
-    .map(([a,b], i) => sample(66, t => {
-      const p = hubs[a].map((v, k) => v * (1 - t) + hubs[b][k] * t);
-      const height = 1 + (0.13 + (i % 3) * 0.072) * Math.sin(t * Math.PI);
-      const scale = height / Math.hypot(...p);
+  const groups = GROUPS.map(({ facing, routes }) => ({
+    facing: facing * DEG,
+    hubs: [...new Set(routes.flat())].map(i => vector(...HUBS[i])),
+    arcs: routes.map(([a, b], i) => sample(44, t => {
+      const from = vector(...HUBS[a]), to = vector(...HUBS[b]);
+      const p = from.map((v, k) => v * (1 - t) + to[k] * t);
+      const scale = (1 + (0.1 + (i % 3) * 0.05) * Math.sin(t * Math.PI)) / Math.hypot(...p);
       return p.map(v => v * scale);
-    }));
-  return { dots, mesh, hubs, arcs };
+    })),
+  }));
+  return { dots: new Float32Array(dots), mesh, groups };
 }
 
-function gradient(ctx, x, y, radius, colors) {
-  const fill = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  for (const [stop, color] of colors) fill.addColorStop(stop, color);
-  return fill;
-}
-
-function disk(ctx, x, y, radius, color) {
-  ctx.fillStyle = color;
+/* One land dot, drawn once and stamped a couple of thousand times per frame. */
+function makeStamp(size) {
+  const stamp = document.createElement('canvas');
+  stamp.width = stamp.height = Math.max(2, Math.ceil(size));
+  const ctx = stamp.getContext('2d');
+  ctx.fillStyle = INK;
   ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
+  ctx.arc(stamp.width / 2, stamp.width / 2, stamp.width / 2, 0, TAU);
   ctx.fill();
+  return stamp;
 }
 
-function ring(ctx, radius, color, start = 0, length = TAU, width = 1) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.beginPath();
-  ctx.arc(0, 0, radius, start, start + length);
-  ctx.stroke();
-}
-
-function frame(ctx, model, time, longitude, tilt, active) {
+function frame(ctx, model, { r, right, unit, stamp }, time, longitude, tilt, group) {
   const cs = Math.cos(longitude), sn = Math.sin(longitude);
   const ct = Math.cos(tilt), st = Math.sin(tilt);
-  // Reuse the projected coordinates for every dot instead of allocating a
-  // point object thousands of times per frame.
+  // Reuse the projected coordinates instead of allocating a point object every time.
   let x, y, z;
   function project(p) {
     const depth = p[2] * cs + p[0] * sn;
-    x = (p[0] * cs - p[2] * sn) * R;
-    y = (p[1] * ct + depth * st) * R;
+    x = (p[0] * cs - p[2] * sn) * r;
+    y = (p[1] * ct + depth * st) * r;
     z = depth * ct - p[1] * st;
   }
-
-  disk(ctx, 0, 0, 215, gradient(ctx, 0, 0, 215, [[0,'#fe281600'],[.68,'#ff321e34'],[.8,'#fd251010'],[1,'#ff130000']]));
-  ring(ctx, 192, '#ff72552e', 0, TAU, .7);
-  ring(ctx, 169, '#ff725544', 0, TAU, .65);
-  for (let i = 0; i < 120; i++) {
-    const a = TAU * i / 120;
-    const outer = i % 10 === 0 ? 201 : 195;
-    ctx.strokeStyle = i % 10 === 0 ? '#ff97739c' : '#fc67484a';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(188 * Math.cos(a), 188 * Math.sin(a));
-    ctx.lineTo(outer * Math.cos(a), outer * Math.sin(a));
-    ctx.stroke();
-  }
-  const sweep = time * .24 + active * Math.PI / 2;
-  for (let i = 0; i < 2; i++) {
-    const a = sweep + i * Math.PI;
-    ring(ctx, 182, '#ff442f', a, .44, 1.5);
-    ring(ctx, 182, '#ff442f88', a + .49, .085, 1.5);
-    ring(ctx, 173, '#ff9174aa', -a, 1.11, .8);
-    disk(ctx, Math.cos(-a) * 173, Math.sin(-a) * 173, 2.4, '#ffbaa4');
-  }
-
-  ctx.save();
-  ctx.rotate(-.2);
-  disk(ctx, 0, 0, R, gradient(ctx, -24, -56, 196, [[0,'#541619'],[.5,'#210e14'],[.9,'#0c090e'],[1,'#180b0e']]));
-  disk(ctx, 0, 0, R, gradient(ctx, 0, 0, R, [[0,'#ff241000'],[.82,'#ff422005'],[.97,'#ff352432'],[1,'#ff441578']]));
-  ring(ctx, R, '#ff5b45', 0, TAU, 1.2);
-  ring(ctx, R + 3, '#ff321e66', 0, TAU, .8);
-  ctx.lineWidth = .72;
-  ctx.strokeStyle = '#ff695646';
-  ctx.beginPath();
-  for (const line of model.mesh) {
-    let draw = false;
+  // Add the visible stretches of a line to the current path.
+  function trace(line, lifted) {
+    let drawing = false;
     for (const p of line) {
       project(p);
-      if (z > 0) {
-        if (draw) ctx.lineTo(x,y);
-        else ctx.moveTo(x,y);
+      const shown = z > 0 || (lifted && x * x + y * y > r * r);
+      if (shown) {
+        if (drawing) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
       }
-      draw = z > 0;
+      drawing = shown;
     }
   }
-  ctx.stroke();
-  ctx.fillStyle = '#ff503a';
-  for (const point of model.dots) {
-    project(point);
-    if (z < 0) continue;
-    const half = .45 + .74 * z;
-    ctx.fillRect(x - half, y - half, half * 2, half * 2);
+  function disk(radius, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, TAU);
+    ctx.fill();
   }
 
-  ctx.globalCompositeOperation = 'lighter';
-  model.arcs.forEach((arc, index) => {
-    const hot = index % 4 === active;
-    const head = Math.floor(((time * (.32 + (index % 5) * .04) + index * .371) % 1) * arc.length);
-    let lastX, lastY, visible = false;
-    for (let i = 0; i < arc.length; i++) {
-      project(arc[i]);
-      const shown = z >= 0 || x*x + y*y > R*R;
-      if (shown && visible) {
-        const tail = i <= head ? Math.max(0, 1 - (head - i) / 20) : 0;
-        ctx.strokeStyle = hot ? '#ff9d6e' : '#ff5538';
-        ctx.globalAlpha = (hot ? .55 : .33) + tail * .45;
-        ctx.lineWidth = (hot ? 1.05 : .8) + tail * 1.15;
-        ctx.beginPath();
-        ctx.moveTo(lastX, lastY);
-        ctx.lineTo(x,y);
-        ctx.stroke();
-        if (head === i) {
-          ctx.globalAlpha = 1;
-          disk(ctx, x, y, 8, gradient(ctx,x,y,8,[[0,'#ff8c5f'],[1,'#ff210000']]));
-          disk(ctx, x, y, hot ? 2.3 : 1.7, '#fff4dc');
-        }
-      }
-      visible = shown;
-      lastX = x;
-      lastY = y;
+  x = y = 0;
+  disk(r, RED);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 1.3 * unit;
+  ctx.beginPath();
+  for (const line of model.mesh) trace(line);
+  ctx.stroke();
+
+  const size = r * DOT_STEP * DEG * 0.9;
+  const { dots } = model;
+  // Written out rather than calling project(): this loop is most of the frame.
+  for (let i = 0; i < dots.length; i += 3) {
+    const depth = dots[i + 2] * cs + dots[i] * sn;
+    z = depth * ct - dots[i + 1] * st;
+    if (z < 0.02) continue;
+    x = (dots[i] * cs - dots[i + 2] * sn) * r;
+    if (x > right) continue;
+    y = (dots[i + 1] * ct + depth * st) * r;
+    const s = size * (0.4 + 0.6 * z);
+    ctx.drawImage(stamp, x - s / 2, y - s / 2, s, s);
+  }
+
+  ctx.lineJoin = ctx.lineCap = 'round';
+  group.arcs.forEach((arc, index) => {
+    ctx.beginPath();
+    trace(arc, true);
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 9 * unit;
+    ctx.stroke();
+    ctx.strokeStyle = BONE;
+    ctx.lineWidth = 3.5 * unit;
+    ctx.stroke();
+    const at = ((time * 0.2 + index * 0.371) % 1) * (arc.length - 1);
+    const i = Math.floor(at);
+    project(arc[i].map((v, k) => v + (arc[i + 1][k] - v) * (at - i)));
+    if (z > 0 || x * x + y * y > r * r) {
+      disk(10 * unit, INK);
+      disk(6.5 * unit, BONE);
     }
   });
-  for (const [i, hub] of model.hubs.entries()) {
+  for (const hub of group.hubs) {
     project(hub);
-    if (z < .02) continue;
-    const pulse = (time * .58 + i * .21) % 1;
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.globalAlpha = 1;
-    disk(ctx, 0, 0, 14, gradient(ctx,0,0,14,[[0,'#ff573a'],[1,'#ff180000']]));
-    disk(ctx, 0, 0, i % 4 === active ? 3.2 : 2, '#fff0d7');
-    ctx.globalAlpha = 1 - pulse;
-    ring(ctx, 4 + pulse * 11, '#ff7154');
-    ctx.restore();
+    if (z < 0.05) continue;
+    disk(12 * unit, INK);
+    disk(7.5 * unit, BONE);
   }
-  ctx.restore();
 }
 
 export default function Orbit({ active = 0 }) {
@@ -200,23 +177,28 @@ export default function Orbit({ active = 0 }) {
 
   useEffect(() => {
     const canvas = element.current;
+    // The panels cover much of the globe, so the whole section steers it.
+    const section = canvas.closest('section');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const model = makeGeometry(ctx);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     let time = 0, last = 0, id = 0, visible = false, running = false;
-    let selected = 0, rotation = 0, dx = 0, dy = 0, yaw = 0, pitch = 0;
+    let selected = model.groups[0], facing = selected.facing, dx = 0, dy = 0, yaw = 0, pitch = 0;
+    let stage = null;
 
     function draw(dt = 0) {
-      const ease = running ? 1 - Math.exp(-dt * 5) : 1;
-      rotation += (selected - rotation) * ease;
+      const ease = running ? 1 - Math.exp(-dt * 4) : 1;
+      // Turn the short way round.
+      const turn = selected.facing - facing;
+      facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * ease;
       yaw += (dx - yaw) * ease;
       pitch += (dy - pitch) * ease;
-      const scale = Math.min(canvas.width, canvas.height) / 424;
       ctx.resetTransform();
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
-      frame(ctx, model, time, .87 + time * .135 + rotation * 1.22 + yaw, .33 + pitch, selected);
+      ctx.translate(canvas.height / 2, canvas.height / 2);
+      const sway = Math.sin(time * 0.22) * 0.3;
+      frame(ctx, model, stage, time, facing + sway + yaw, 0.28 + pitch, selected);
     }
     function animate(now) {
       if (now - last >= 1000 / 34) {
@@ -228,37 +210,43 @@ export default function Orbit({ active = 0 }) {
       id = requestAnimationFrame(animate);
     }
     function sync() {
+      if (!stage) return;
       running = !reduce.matches;
       cancelAnimationFrame(id);
       if (!running) dx = dy = 0;
       last = 0;
-      if (!visible || document.hidden) return;
+      if (!visible) return;
       draw();
-      if (running) id = requestAnimationFrame(animate);
+      if (running && !document.hidden) id = requestAnimationFrame(animate);
     }
     function move(event) {
       if (!running) return;
-      const rect = canvas.getBoundingClientRect();
-      dx = ((event.clientX - rect.left) / rect.width - .5) * .95;
-      dy = ((event.clientY - rect.top) / rect.height - .5) * .7;
+      const rect = section.getBoundingClientRect();
+      dx = ((event.clientX - rect.left) / rect.width - .5) * .6;
+      dy = ((event.clientY - rect.top) / rect.height - .5) * .4;
     }
     function leave() { dx = dy = 0; }
     const size = new ResizeObserver(([entry]) => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(entry.contentRect.width * ratio);
-      canvas.height = Math.round(entry.contentRect.height * ratio);
-      if (visible) draw();
+      const { width, height } = entry.contentRect;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, MAX_SIDE / Math.max(width, height, 1));
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      const r = canvas.height / 2 / REACH;
+      // Lines thin out on small globes, but less than the globe itself shrinks.
+      const unit = ratio * Math.min(1, 0.45 + height / 2400);
+      stage = { r, unit, right: canvas.width - canvas.height / 2 + r * 0.03, stamp: makeStamp(r * DOT_STEP * DEG) };
+      sync();
     });
     const view = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     size.observe(canvas);
     view.observe(canvas);
     reduce.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
-    canvas.addEventListener('pointermove', move);
-    canvas.addEventListener('pointerleave', leave);
-    canvas.addEventListener('pointercancel', leave);
+    section.addEventListener('pointermove', move);
+    section.addEventListener('pointerleave', leave);
+    section.addEventListener('pointercancel', leave);
     select.current = value => {
-      selected = value;
+      selected = model.groups[value];
       if (!running && visible) draw();
     };
     return () => {
@@ -268,9 +256,9 @@ export default function Orbit({ active = 0 }) {
       size.disconnect();
       reduce.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
-      canvas.removeEventListener('pointermove', move);
-      canvas.removeEventListener('pointerleave', leave);
-      canvas.removeEventListener('pointercancel', leave);
+      section.removeEventListener('pointermove', move);
+      section.removeEventListener('pointerleave', leave);
+      section.removeEventListener('pointercancel', leave);
     };
   }, []);
 

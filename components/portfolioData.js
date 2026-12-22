@@ -5,7 +5,7 @@
 // Public Google Play India figures. Source links and check dates live in PROOF_POINTS.md.
 const PLAY_STATS = {
   myrecon: { rating: 4.5, reviews: 105, downloads: 5000, updated: 'Dec 10, 2026' },
-  wakeme: { rating: 4.3, reviews: 8, downloads: 100, updated: 'Dec 9, 2026' },
+  wakeme: { rating: 4.3, reviews: 8, downloads: 500, updated: 'Dec 9, 2026' },
 };
 function storeSummary(id) {
   const { rating, downloads } = PLAY_STATS[id];
@@ -17,8 +17,8 @@ const PLAY_WAKEME = 'https://play.google.com/store/apps/details?id=makeme.aryan.
 
 export const profile = {
   name: 'Aryan Walia',
-  title: 'Security Engineer & Product Builder',
-  location: 'Delhi NCR, India',
+  title: 'Analyst at Deloitte, building BugSnaps',
+  location: 'Hyderabad, India',
   email: '4ryanwalia@gmail.com',
   github: 'https://github.com/4ryanwalia',
   linkedin: 'https://www.linkedin.com/in/4ryanwalia',
@@ -27,7 +27,7 @@ export const profile = {
   bugsnaps: 'https://bugsnaps.in',
   mypentest: 'https://bugsnaps.in/mypentest',
   summary:
-    'Analyst at Deloitte, CEH-certified security engineer and founder of BugSnaps. I design, build and secure products end to end: an automated pentesting platform, a live OSINT engine, endpoint and phishing tools, Android apps and ML models.',
+    'Analyst at Deloitte, CEH certified, building BugSnaps. I design, build and secure products end to end: an automated pentesting platform, a live OSINT engine, endpoint and phishing tools, Android apps and ML models.',
 };
 
 /* Current role on the home page. */
@@ -90,13 +90,13 @@ export const projects = [
     status: 'LIVE · WEB + ANDROID',
     tech: ['Python', 'Flask', 'JavaScript', 'Kotlin', 'REST APIs', 'Vercel', 'Render'],
     metrics: [
-      { k: 'Platforms', v: '500+ standard · 3,000+ extended' },
+      { k: 'Platforms', v: '560+ standard · 3,000+ extended' },
       { k: 'Google Play India', v: storeSummary('myrecon') },
       { k: 'Interfaces', v: 'Web · CLI · Android' },
       { k: 'Password checks', v: 'k-anonymity' },
     ],
     highlights: [
-      'Username search across 500+ platforms on a standard scan and 3,000+ on an extended one, with every result labelled found, not found or unknown instead of guessing',
+      'Username search across 560+ platforms on a standard scan and 3,000+ on an extended one, with every result labelled found, not found or unknown instead of guessing',
       'Deep Search follows the links people publish in their own profiles and bios, and explains why two profiles are connected',
       'Email breach checks with incident details, affected services and reported data types, plus opt-in breach watch notifications',
       'Password-exposure checks with k-anonymity: hashed on the device, only five hash characters ever leave it',
@@ -168,15 +168,15 @@ export const projects = [
     id: 'bugsnaps',
     ecosystem: true,
     core: true,
-    kind: 'Company · Web platform',
+    kind: 'Security platform',
     name: 'BugSnaps',
     tagline: 'Find. Fix. Fortify.',
     blurb:
-      'The security company I founded, and the platform I built for it: four products, expert-led pentesting services, pricing, guides and research, all on a fast, SEO-tuned Next.js site with a strict security posture.',
+      'The security platform I am building: four products, pentesting services, guides and research, all on a fast, SEO-tuned Next.js site with a strict security posture.',
     accent: '#1b49c9',
     live: 'https://bugsnaps.in',
     liveLabel: 'Open bugsnaps.in',
-    status: 'FOUNDER',
+    status: 'BUILDING',
     tech: ['Next.js 15', 'TypeScript', 'Tailwind CSS', 'Firebase', 'Vercel', 'JSON-LD'],
     metrics: [
       { k: 'Products', v: '4 live tools' },
@@ -323,6 +323,12 @@ export const apps = [
   },
 ];
 
+/* What I build outside work. Never shown as a job or a title: Deloitte is the only employer. */
+export const building = {
+  name: 'BugSnaps',
+  points: ['Built and shipped MyPentest, MyOSINT, EndpointRadar and PhishLens, plus the platform they run on.'],
+};
+
 /* ─── EXPERIENCE ─── */
 export const experience = [
   {
@@ -332,16 +338,6 @@ export const experience = [
     current: true,
     featured: true,
     points: [],
-  },
-  {
-    role: 'Founder',
-    org: 'BugSnaps · bugsnaps.in',
-    period: 'Ongoing',
-    current: true,
-    points: [
-      'Built and shipped MyPentest, MyOSINT, EndpointRadar and PhishLens, plus the platform they run on.',
-      'Run expert-led pentesting engagements, from scoping to retest.',
-    ],
   },
   {
     role: 'Network Engineer',
@@ -384,7 +380,6 @@ export const certifications = [
   { name: 'OT/ICS-SCADA Cybersecurity', issuer: 'Udemy' },
   { name: 'Cybersecurity 101', issuer: 'TryHackMe' },
   { name: 'Supervised Machine Learning', issuer: 'Coursera' },
-  { name: 'CISA', issuer: 'ISACA, in preparation', pending: true },
 ];
 
 /* ─── THE PERSONAL PAGE (/about) ───
@@ -411,7 +406,7 @@ export const socials = {
 /* Voice: plain and friendly. Keep it short. Still no em or en dashes. */
 export const personal = {
   bio: [
-    'I’m an analyst at Deloitte and the founder of BugSnaps. I build security tools, Android apps and the occasional machine learning model.',
+    'I’m an analyst at Deloitte, and I am building BugSnaps. I make security tools, Android apps and the occasional machine learning model.',
     'I also post photos on Pinterest, record walkthroughs of my projects and share what I’m listening to.',
   ],
   listening: 'What I’m playing now, or the last track I had on.',

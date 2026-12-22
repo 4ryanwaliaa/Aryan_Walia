@@ -1,17 +1,12 @@
+import { useCallback, useEffect, useState } from 'react';
 import Head from 'next/head';
-import Videos from '../components/Videos';
-import { Skills } from '../components/Studio';
-import Hero from '../components/Hero';
-import SiteFrame from '../components/SiteFrame';
-import Milestones from '../components/Milestones';
-import Apps from '../components/Apps';
-import Work from '../components/Work';
-import { Journey, Journal, Contact } from '../components/Sections';
+import Flat from '../components/Flat';
+import Plain from '../components/Plain';
 import { profile, now } from '../components/portfolioData';
 
 const SITE_URL = 'https://4ryanwaliaa.github.io/Aryan_Walia/';
 const DESCRIPTION =
-  'Aryan Walia is an Analyst at Deloitte and the founder of BugSnaps. He designs, builds and secures products end to end: the MyPentest pentesting platform, MyOSINT on the web, MyRecon on Google Play, EndpointRadar, PhishLens and the Wake Me Android app.';
+  'Aryan Walia is an Analyst at Deloitte, building BugSnaps. He designs, builds and secures products end to end: the MyPentest pentesting platform, MyOSINT on the web, MyRecon on Google Play, EndpointRadar, PhishLens and the Wake Me Android app.';
 /* What a shared link says before anyone clicks it. */
 const SHARE_TITLE = "Aryan Walia · I build and break software.";
 const SHORT = 'I build and break software: BugSnaps, MyOSINT, MyRecon, Android apps, web platforms, security tools and AI models. Analyst at Deloitte, CEH certified.';
@@ -24,16 +19,25 @@ const PERSON_SCHEMA = {
   url: SITE_URL,
   jobTitle: now.role,
   worksFor: { '@type': 'Organization', name: now.org },
-  founder: { '@type': 'Organization', name: 'BugSnaps', url: profile.bugsnaps },
-  address: { '@type': 'PostalAddress', addressRegion: 'Delhi NCR', addressCountry: 'IN' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Hyderabad', addressRegion: 'Telangana', addressCountry: 'IN' },
   sameAs: [profile.linkedin, profile.github, profile.playDeveloper, profile.bugsnaps],
 };
 
+/* The flat is the whole site. Plain is the same facts as text, seen only where 3D cannot run. */
 export default function Home() {
+  const [plain, setPlain] = useState(false);
+  useEffect(() => {
+    if (plain) return undefined;
+    document.documentElement.dataset.view = 'flat';
+    return () => { delete document.documentElement.dataset.view; };
+  }, [plain]);
+  const noFlat = useCallback(() => setPlain(true), []);
+
   return (
-    <SiteFrame>
+    <>
       <Head>
-        <title>Aryan Walia · Security Engineer & Product Builder</title>
+        <noscript><style>{'section[aria-label="My flat in Hyderabad"]{display:none}'}</style></noscript>
+        <title>Aryan Walia · Analyst at Deloitte, building BugSnaps</title>
         <meta name="description" content={DESCRIPTION} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta property="og:title" content={SHARE_TITLE} />
@@ -45,7 +49,7 @@ export default function Home() {
         <meta property="og:image" content={`${SITE_URL}aryan-walia.jpg`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Aryan Walia. I build and break software. Analyst at Deloitte, founder of BugSnaps." />
+        <meta property="og:image:alt" content="Aryan Walia. I build and break software. Analyst at Deloitte, building BugSnaps." />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={SHARE_TITLE} />
         <meta name="twitter:description" content={SHORT} />
@@ -53,18 +57,8 @@ export default function Home() {
         <link rel="canonical" href={SITE_URL} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_SCHEMA) }} />
       </Head>
-
-      <Hero />
-      <Milestones />
-      <div className="wrap">
-        <Work />
-        <Apps />
-        <Skills />
-        <Journey />
-        <Videos />
-        <Journal />
-        <Contact />
-      </div>
-    </SiteFrame>
+      {!plain && <Flat onPlain={noFlat} />}
+      <div inert={!plain}><Plain shown={plain} /></div>
+    </>
   );
 }

@@ -192,7 +192,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
             transition={{ duration: 0.25, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={onKeyDown}
-            className="relative w-full max-w-xl rounded-xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl overflow-hidden"
+            className="relative w-full max-w-xl border-[3px] border-[var(--edge)] bg-[var(--surface)] overflow-hidden"
           >
             <div className="flex items-center gap-3 px-4 border-b border-[var(--line)]">
               <span className="mono text-[var(--accent)] text-sm" aria-hidden="true">
@@ -236,7 +236,7 @@ export default function CommandPalette({ open, setOpen, onXray }) {
                       aria-selected={on}
                       onMouseMove={() => setCursor(i)}
                       onClick={() => run(c)}
-                      className={`flex items-center gap-3 px-3 py-2.5 rounded-[2px] cursor-pointer transition-colors ${
+                      className={`flex items-center gap-3 px-3 py-2.5 cursor-pointer transition-colors ${
                         on ? 'bg-[var(--accent-soft)] text-[var(--text)]' : 'text-[var(--text-dim)]'
                       }`}
                     >

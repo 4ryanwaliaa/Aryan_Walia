@@ -33,7 +33,7 @@ export function MotionProvider({ children }) {
         );
       });
     }, { rootMargin: '0px 0px -5% 0px' });
-    document.querySelectorAll('main .section-head, main [data-rise]').forEach((el) => {
+    document.querySelectorAll('main [data-rise]').forEach((el) => {
       if (el.getBoundingClientRect().top >= window.innerHeight) observer.observe(el);
     });
     return () => observer.disconnect();

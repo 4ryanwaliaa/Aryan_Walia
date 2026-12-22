@@ -1,0 +1,31 @@
+.score { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 3px solid var(--edge); }
+.score p { font-size: 15px; font-weight: 600; line-height: 1.35; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.score p br { display: none; }
+.score b { grid-row: span 2; font-size: 54px; line-height: 1; color: var(--accent); font-weight: 400; }
+.score span { grid-column: 2; font-weight: 500; color: var(--text-dim); }
+.score div { display: flex; gap: 8px; flex: none; }
+.step { display: grid; place-items: center; width: 46px; height: 46px; background: var(--ink); color: var(--bone); transition: background-color .15s; }
+.step:hover { background: var(--accent); }
+.held { padding: 16px 0 14px; font-size: 15px; line-height: 1.5; min-height: 96px; }
+.held h3 { font-size: 21px; font-weight: 700; line-height: 1.2; }
+.issuer { font-weight: 600; margin-top: 4px; }
+.state { color: var(--text-dim); margin-top: 6px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 18px; }
+.acts button { min-height: 44px; padding: 0 14px; font-size: 14px; }
+.acts button:disabled { background: var(--surface-2); border-color: var(--surface-2); color: var(--text-dim); cursor: default; transform: none; }
+.list { border-top: 3px solid var(--edge); }
+.list li { border-bottom: 1px solid var(--line); }
+.list button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 41px; padding: 6px; text-align: left; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.list small { flex: none; font-size: 14px; font-weight: 500; color: var(--text-dim); }
+.list button:hover { background: var(--tint-2); }
+.list button[aria-pressed="true"] { background: var(--ink); color: var(--bone); padding-inline: 12px; }
+.list button[aria-pressed="true"] small { color: var(--bone); }
+.hint { font-size: 14px; line-height: 1.45; color: var(--text-dim); margin-top: 12px; }
+@media (max-aspect-ratio: 4/5), (max-width: 760px) {
+  .score { padding-bottom: 10px; }
+  .score b { font-size: 44px; }
+  .held { min-height: 0; padding: 12px 0; }
+  .held h3 { font-size: 19px; }
+  .acts { flex-wrap: nowrap; padding-bottom: 14px; }
+  .acts button { flex: 1; padding: 0 6px; white-space: nowrap; }
+}
